@@ -409,4 +409,48 @@ public final class Icon {
 			"#..##....",
 			"###......",
 			"#........");
+	/** Time and tasks: a clock. */
+	public static final Icon CLOCK = new Icon(
+			"..#####..",
+			".#.....#.",
+			"#...#...#",
+			"#...#...#",
+			"#...###.#",
+			"#.......#",
+			".#.....#.",
+			"..#####..",
+			".........");
+	/** Copy: two sheets (redesign R4, the chat). */
+	public static final Icon COPY = new Icon(
+			"...######",
+			"...#....#",
+			"######..#",
+			"#....#..#",
+			"#....#..#",
+			"#....####",
+			"#....#...",
+			"######...",
+			".........");
+	/** Wide view: two corners pointing out (redesign R4, the chat). */
+	public static final Icon EXPAND = new Icon(
+			"####.....",
+			"##.......",
+			"#.#......",
+			"#..#.....",
+			".........",
+			".....#..#",
+			"......#.#",
+			".......##",
+			".....####");
+	/** Reset to the default (redesign R6): a round arrow. */
+	public static final Icon RESET = new Icon(
+			"..####...",
+			".#....#..",
+			"#......#.",
+			"#.....###",
+			"#......#.",
+			"#........",
+			".#....#..",
+			"..####...",
+			".........");
 }

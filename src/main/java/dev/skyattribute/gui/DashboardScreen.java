@@ -125,6 +125,7 @@ public final class DashboardScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		if (scale == null || closeRequested) return;
+		dev.skyattribute.ui.SkyGlassLook.poll(); // SkyGlass's look, when it changed (redesign R2)
 		if (Guard.disabled(GUARD)) {
 			closeRequested = true;
 			return;

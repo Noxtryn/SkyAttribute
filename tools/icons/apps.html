@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  SkyAttribute's app icons (redesign R5, 30.11.2026), in the style of SkyGlass's settings: a squircle with a strong gradient, a white
+  symbol with a soft shadow, a fine gloss on top. Own drawings (SVG, 1024 units); colours = DashboardPage.tint.
+    The game's sheets (8 columns of 64 / 128 px, order = ICONS, read by gui/AppIcons) and the 1024 x 1024 masters (docs/brand/app-icons/):
+      node tools/icons/render-apps.mjs
+-->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent;overflow:hidden}
+#g{display:grid;grid-template-columns:repeat(8,var(--c));grid-auto-rows:var(--c)}
+svg{width:var(--c);height:var(--c);display:block}
+</style></head><body><div id="g"></div><script>
+const q = new URLSearchParams(location.search);
+const only = q.has('only') ? Number(q.get('only')) : -1;
+const cell = Number(q.get('size') || 96);
+document.documentElement.style.setProperty('--c', cell + 'px');
+
+// the squircle (a superellipse), inset so the soft shadow fits
+function squircle(inset = 36, n = 5) {
+	const c = 512, r = 512 - inset, pts = [];
+	for (let i = 0; i < 160; i++) {
+		const t = i / 160 * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t);
+		pts.push([c + r * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / n), c + r * Math.sign(st) * Math.pow(Math.abs(st), 2 / n)]);
+	}
+	return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z';
+}
+const SQ = squircle();
+function gear(cx, cy, ro, ri, teeth, hole) {
+	let d = '';
+	for (let i = 0; i < teeth * 2; i++) {
+		const a0 = (i / (teeth * 2)) * Math.PI * 2, a1 = ((i + 1) / (teeth * 2)) * Math.PI * 2, r = i % 2 === 0 ? ro : ri;
+		const p0 = [cx + r * Math.cos(a0 + 0.04), cy + r * Math.sin(a0 + 0.04)], p1 = [cx + r * Math.cos(a1 - 0.04), cy + r * Math.sin(a1 - 0.04)];
+		d += (i === 0 ? 'M' : 'L') + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' ';
+	}
+	return d + 'Z M' + (cx + hole) + ' ' + cy + ' A' + hole + ' ' + hole + ' 0 1 0 ' + (cx - hole) + ' ' + cy + ' A' + hole + ' ' + hole + ' 0 1 0 ' + (cx + hole) + ' ' + cy + 'Z';
+}
+function star(cx, cy, ro, ri, n = 5) {
+	let d = '';
+	for (let i = 0; i < n * 2; i++) {
+		const a = -Math.PI / 2 + i * Math.PI / n, r = i % 2 ? ri : ro;
+		d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1) + ' ';
+	}
+	return d + 'Z';
+}
+const W = '#fff';
+// [name, top colour, bottom colour, symbol]
+const ICONS = [
+	['home', '#5AB4FF', '#0A64E0', `<path d="M512 214L214 470c-20 18-8 50 18 50h54v228c0 30 24 54 54 54h112V620h120v182h112c30 0 54-24 54-54V520h54c26 0 38-32 18-50z" fill="${W}"/>`],
+	['shards', '#8C8AFF', '#3D38C8', `<path d="M512 196l196 176-196 456-196-456z" fill="${W}"/><path d="M316 372h392M512 196l-70 176 70 456 70-456z" fill="none" stroke="#5A55E0" stroke-width="20" stroke-linejoin="round" opacity=".6"/>`],
+	['my_shards', '#6BE0F2', '#1590C2', `<path d="M290 400h444c34 0 58 26 58 58v270c0 52-42 94-94 94H326c-52 0-94-42-94-94V458c0-32 24-58 58-58z" fill="${W}"/>
+		<path d="M512 180l120 110-120 250-120-250z" fill="${W}"/><rect x="392" y="540" width="240" height="56" rx="28" fill="#2AA6D0"/>`],
+	['planner', '#FFC255', '#F07E00', `<circle cx="512" cy="512" r="290" fill="none" stroke="${W}" stroke-width="56"/><circle cx="512" cy="512" r="170" fill="none" stroke="${W}" stroke-width="56"/>
+		<circle cx="512" cy="512" r="62" fill="${W}"/><path d="M560 464L770 254M770 254h-96M770 254v96" fill="none" stroke="${W}" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>`],
+	['fusion', '#D58CFF', '#8A2FD6', `<path d="M330 250l100 90-100 210-100-210z" fill="${W}"/><path d="M694 250l100 90-100 210-100-210z" fill="${W}"/>
+		<path d="M330 580q0 120 182 150M694 580q0 120-182 150" fill="none" stroke="${W}" stroke-width="48" stroke-linecap="round"/><path d="M512 650l80 70-80 160-80-160z" fill="${W}"/>`],
+	['profile', '#FFE170', '#F2AE00', `<path d="${star(512, 532, 320, 140)}" fill="${W}" stroke="${W}" stroke-width="40" stroke-linejoin="round"/>`],
+	['hud', '#A3A8B2', '#5C616B', `<rect x="214" y="250" width="596" height="420" rx="64" fill="${W}"/><rect x="262" y="298" width="210" height="130" rx="28" fill="#7A808A"/>
+		<rect x="262" y="448" width="150" height="26" rx="13" fill="#A0A6B0"/><rect x="262" y="494" width="190" height="26" rx="13" fill="#A0A6B0"/><rect x="420" y="700" width="184" height="44" rx="22" fill="${W}"/>`],
+	['tools', '#6BE38A', '#1FA543', `<g transform="rotate(45 512 512)"><rect x="470" y="380" width="84" height="470" rx="42" fill="${W}"/>
+		<path d="M512 170a150 150 0 1 0 0 300a150 150 0 0 0 0-300zm-50 40h100v120h-100z" fill="${W}" fill-rule="evenodd"/></g>`],
+	['settings', '#A3A8B2', '#5C616B', `<path fill-rule="evenodd" d="${gear(512, 512, 300, 236, 12, 104)}" fill="${W}"/>`],
+];
+
+const g = document.getElementById('g');
+ICONS.forEach(([name, a, b, sym], i) => {
+	if (only >= 0 && i !== only) return;
+	const id = 'i' + i;
+	g.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><defs>
+		<linearGradient id="${id}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+		<linearGradient id="${id}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+		<filter id="${id}sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".26"/></filter>
+		<filter id="${id}os" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".30"/></filter>
+		<clipPath id="${id}cl"><path d="${SQ}"/></clipPath></defs>
+		<path d="${SQ}" fill="url(#${id}bg)" filter="url(#${id}os)"/>
+		<g clip-path="url(#${id}cl)"><ellipse cx="512" cy="150" rx="620" ry="380" fill="url(#${id}gl)"/></g>
+		<path d="${SQ}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="6"/>
+		<g filter="url(#${id}sh)">${sym}</g></svg>`);
+});
+window.ICON_NAMES = ICONS.map(i => i[0]);
+</script></body></html>

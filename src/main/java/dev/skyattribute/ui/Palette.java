@@ -25,6 +25,12 @@ public final class Palette {
 		Settings s = Settings.get();
 		theme = Theme.byId(s.theme);
 		accent = 0xFF000000 | (s.accent & 0xFFFFFF);
+		// with SkyGlass: its glass and its accent (redesign R2); the own settings are hidden then
+		if (SkyGlassLook.present()) {
+			theme = SkyGlassLook.glass(Theme.GLASS);
+			int a = SkyGlassLook.accent();
+			if (a >= 0) accent = 0xFF000000 | a;
+		}
 		derive();
 	}
 

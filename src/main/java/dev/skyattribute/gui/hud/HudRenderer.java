@@ -78,6 +78,7 @@ public final class HudRenderer {
 	}
 
 	private static void render(GuiGraphicsExtractor g) {
+		dev.skyattribute.ui.SkyGlassLook.poll();
 		long t0 = System.nanoTime();
 		Minecraft mc = Minecraft.getInstance();
 		if (!visible(mc)) {

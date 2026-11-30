@@ -21,6 +21,8 @@ public final class Motion {
 	private boolean animating;
 
 	public static Level level() {
+		int fx = SkyGlassLook.fx(); // with SkyGlass its "Effects" count (redesign R2)
+		if (fx >= 0) return fx == 0 ? Level.OFF : fx >= 2 ? Level.FULL : Level.MINIMAL;
 		return switch (Settings.get().effects) {
 			case Settings.FX_OFF -> Level.OFF;
 			case Settings.FX_FULL -> Level.FULL;

@@ -21,7 +21,9 @@ import dev.skyattribute.ui.widget.Label;
 import dev.skyattribute.ui.widget.ListRow;
 import dev.skyattribute.ui.widget.Panel;
 import dev.skyattribute.ui.widget.Segmented;
+import dev.skyattribute.ui.widget.IconButton;
 import dev.skyattribute.ui.widget.SettingRow;
+import dev.skyattribute.ui.widget.Slider;
 import dev.skyattribute.ui.widget.Swatches;
 import dev.skyattribute.ui.widget.Tabs;
 import dev.skyattribute.ui.widget.TextField;
@@ -45,6 +47,11 @@ public final class SettingsPage extends Page {
 	private final List<List<Widget>> cardRows = new ArrayList<>();
 	/** Gleicht Bedienelemente mit den Einstellungen ab (falls sie anderswo geändert wurden, z. B. Seitenleisten-Knopf). */
 	private final List<Runnable> sync = new ArrayList<>();
+	/** Redesign R6: one search over every setting of every tab, "Changed" (only what differs from the start), reset per entry. */
+	private final TextField search = TextField.search("Search settings…");
+	private final Button changed = new Button("Changed", Button.Style.PLAIN);
+	private String query = "";
+	private boolean onlyChanged;
 
 	public SettingsPage(Ctx ctx, Consumer<DashboardPage> navigate) {
 		super(ctx);
@@ -55,6 +62,17 @@ public final class SettingsPage extends Page {
 			build();
 			requestLayout();
 		}));
+		search.onChange(q -> {
+			query = q == null ? "" : q.strip();
+			build();
+			requestLayout();
+		});
+		changed.tooltip = "Only what you changed from the start";
+		changed.onClick(() -> {
+			onlyChanged = !onlyChanged;
+			build();
+			requestLayout();
+		});
 		build();
 	}
 
@@ -67,10 +85,18 @@ public final class SettingsPage extends Page {
 
 	private void build() {
 		children.clear();
+		children.add(search);
+		children.add(changed);
 		children.add(tabs);
 		cards.clear();
 		cardRows.clear();
 		sync.clear();
+		changed.label(onlyChanged ? "Changed ✓" : "Changed");
+		if (!query.isEmpty() || onlyChanged) {
+			tabs.visible = false;
+			results();
+			return;
+		}
 		tabs.visible = Settings.get().expertMode;
 		if (!Settings.get().expertMode) {
 			simple();
@@ -101,10 +127,12 @@ public final class SettingsPage extends Page {
 			themeNames[i] = Theme.ALL[i].label();
 			if (Theme.ALL[i].id().equals(s.theme)) themeSel = i;
 		}
-		row(c, new SettingRow("Theme", null, new Segmented(themeNames, themeSel, i -> {
-			s.theme = Theme.ALL[i].id();
-			Settings.changed();
-		})));
+		if (!dev.skyattribute.ui.SkyGlassLook.present()) {
+			row(c, new SettingRow("Theme", null, new Segmented(themeNames, themeSel, i -> {
+				s.theme = Theme.ALL[i].id();
+				Settings.changed();
+			})));
+		}
 		String[] sizes = {Settings.SIZE_SMALL, Settings.SIZE_NORMAL, Settings.SIZE_LARGE};
 		row(c, new SettingRow("Size", null, new Segmented(new String[] {"Small", "Normal", "Large"}, indexOf(sizes, s.size), i -> {
 			s.size = sizes[i];
@@ -189,6 +217,123 @@ public final class SettingsPage extends Page {
 		})));
 	}
 
+	/**
+	 * The search: every setting whose name, note, page or group holds the words (or, with "Changed", every one that differs from the
+	 * start), grouped by page, each with its control - it acts at once, so what you set is what you see - and "↺" back to the start.
+	 */
+	@SuppressWarnings("unchecked")
+	private void results() {
+		String[] words = query.toLowerCase(java.util.Locale.ROOT).split("\\s+");
+		java.util.Map<String, Card> byPage = new java.util.LinkedHashMap<>();
+		int found = 0;
+		for (java.util.Map<String, Object> e : dev.skyattribute.compat.SettingsExport.list()) {
+			Object now = ((java.util.function.Supplier<Object>) e.get("get")).get(), def = e.get("default");
+			boolean differs = def != null && !sameValue(now, def);
+			if (onlyChanged && !differs) continue;
+			String hay = (e.get("label") + " " + e.getOrDefault("hint", "") + " " + e.get("page") + " " + e.get("group")).toLowerCase(java.util.Locale.ROOT);
+			boolean all = true;
+			for (String w : words) if (!w.isEmpty() && !hay.contains(w)) all = false;
+			if (!all) continue;
+			Card c = byPage.computeIfAbsent((String) e.get("page"), this::card);
+			row(c, new SettingRow((String) e.get("label"), (String) e.get("hint"), control(e, now, def, differs)));
+			found++;
+		}
+		if (found == 0) {
+			Card none = card(onlyChanged && query.isEmpty() ? "Nothing changed" : "Nothing found");
+			row(none, new Label(onlyChanged && query.isEmpty() ? "Every setting is as it was at the start." : "No setting matches \"" + query
+					+ "\". Try one word, like \"hud\" or \"title\".", Typo.Role.MUTED).wrap());
+		}
+		if (onlyChanged && found > 0) {
+			final int count = found;
+			Card all = card("All of them");
+			Button reset = new Button("Reset all " + count, Button.Style.PLAIN);
+			reset.onClick(() -> ctx.overlays.open(new dev.skyattribute.ui.overlay.DialogOverlay("Reset " + count + " settings?",
+					"They go back to how they were at the start. Your plans and data stay.", "Reset", true, () -> {
+						for (java.util.Map<String, Object> e : dev.skyattribute.compat.SettingsExport.list()) {
+							Object d = e.get("default");
+							if (d != null) ((java.util.function.Consumer<Object>) e.get("set")).accept(d);
+						}
+						Settings.changed();
+						build();
+						requestLayout();
+					})));
+			row(all, new SettingRow("Back to the start", "Every setting listed above", new Fixed(reset, Math.max(90, reset.preferredWidth()))));
+		}
+	}
+
+	private static boolean sameValue(Object a, Object b) {
+		if (a instanceof Number x && b instanceof Number y) return Math.abs(x.doubleValue() - y.doubleValue()) < 1e-9;
+		return java.util.Objects.equals(a, b);
+	}
+
+	/** The control of one entry; with "↺" next to it when it differs from the start. */
+	@SuppressWarnings("unchecked")
+	private Widget control(java.util.Map<String, Object> e, Object now, Object def, boolean differs) {
+		java.util.function.Consumer<Object> set = (java.util.function.Consumer<Object>) e.get("set");
+		Runnable done = () -> {
+			Settings.changed();
+			build();
+			requestLayout();
+		};
+		Widget w;
+		switch ((String) e.get("kind")) {
+			case "toggle" -> w = new Toggle(Boolean.TRUE.equals(now), v -> {
+				set.accept(v);
+				done.run();
+			});
+			case "choice" -> {
+				java.util.List<String> opts = (java.util.List<String>) e.get("options");
+				String[] o = opts.toArray(String[]::new);
+				int sel = Math.max(0, opts.indexOf(String.valueOf(now)));
+				java.util.function.IntConsumer pick = i -> {
+					set.accept(o[i]);
+					done.run();
+				};
+				w = o.length <= 3 ? new Segmented(o, sel, pick) : new Fixed(new dev.skyattribute.ui.widget.Dropdown(o, sel, pick), 130);
+			}
+			case "slider" -> w = new Fixed(new Slider(((Number) e.get("min")).doubleValue(), ((Number) e.get("max")).doubleValue(),
+					((Number) e.get("step")).doubleValue(), now instanceof Number n ? n.doubleValue() : 0, v -> {
+						set.accept(v);
+						Settings.changed();
+					}), 120);
+			default -> w = new Label("", Typo.Role.MUTED);
+		}
+		if (!differs) return w;
+		IconButton back = new IconButton(Icon.RESET, "Back to the start");
+		back.onClick(() -> {
+			set.accept(def);
+			done.run();
+		});
+		return new WithReset(w, back);
+	}
+
+	/** A control and its "↺" button side by side. */
+	private static final class WithReset extends Panel {
+		private final Widget control, reset;
+
+		WithReset(Widget control, Widget reset) {
+			this.control = add(control);
+			this.reset = add(reset);
+		}
+
+		@Override
+		public int preferredWidth() {
+			return control.preferredWidth() + Ui.S4 + Ui.CONTROL_H;
+		}
+
+		@Override
+		public int preferredHeight() {
+			return Math.max(control.preferredHeight(), Ui.CONTROL_H);
+		}
+
+		@Override
+		protected void layout() {
+			int cw = control.preferredWidth();
+			reset.bounds(new Rect(b.right() - Ui.CONTROL_H, b.y() + (b.h() - Ui.CONTROL_H) / 2, Ui.CONTROL_H, Ui.CONTROL_H));
+			control.bounds(new Rect(reset.bounds().x() - Ui.S4 - cw, b.y(), cw, b.h()));
+		}
+	}
+
 	private Card card(String title) {
 		Card c = add(new Card(title));
 		cards.add(c);
@@ -203,6 +348,18 @@ public final class SettingsPage extends Page {
 
 	private void appearance() {
 		Settings s = Settings.get();
+		if (dev.skyattribute.ui.SkyGlassLook.present()) {
+			// with SkyGlass the look (glass, accent, effects) comes from there and follows it at once (redesign R2)
+			Card from = card("Look");
+			row(from, new Label("Colours, glass and effects come from SkyGlass. Change them in SkyGlass › Look; SkyAttribute follows at once.",
+					Typo.Role.MUTED).wrap());
+		} else {
+			lookCards(s);
+		}
+		layoutCards(s);
+	}
+
+	private void lookCards(Settings s) {
 		Card look = card("Look");
 		String[] themeNames = new String[Theme.ALL.length];
 		int themeSel = 0;
@@ -239,6 +396,9 @@ public final class SettingsPage extends Page {
 					Settings.changed();
 				})));
 
+	}
+
+	private void layoutCards(Settings s) {
 		Card layout = card("Layout");
 		String[] sizes = {Settings.SIZE_SMALL, Settings.SIZE_NORMAL, Settings.SIZE_LARGE};
 		row(layout, new SettingRow("Size", "Scales the whole dashboard in whole screen pixels",
@@ -259,6 +419,7 @@ public final class SettingsPage extends Page {
 		sync.add(() -> assist.on = Settings.get().assistantOpen);
 		row(layout, new SettingRow("Assistant", "The column on the right; folds away first when space is short", assist));
 
+		if (dev.skyattribute.ui.SkyGlassLook.present()) return;
 		Card motion = card("Motion");
 		String[] fx = {Settings.FX_OFF, Settings.FX_MINIMAL, Settings.FX_FULL};
 		row(motion, new SettingRow("Effects", "Off: everything jumps. Minimal: soft movement. Full: a little extra shine",
@@ -721,6 +882,11 @@ public final class SettingsPage extends Page {
 	protected void layout() {
 		for (Runnable r : sync) r.run();
 		int y = b.y();
+		int sw = Math.min(b.w(), 560);
+		int cw = Math.max(64, changed.preferredWidth());
+		search.bounds(new Rect(b.x(), y, sw - cw - Ui.S8, Ui.CONTROL_H));
+		changed.bounds(new Rect(b.x() + sw - cw, y, cw, Ui.CONTROL_H));
+		y += Ui.CONTROL_H + Ui.GAP;
 		tabs.bounds(new Rect(b.x(), y, b.w(), Tabs.H));
 		if (tabs.visible) y += Tabs.H + Ui.GAP + 2;
 		int w = Math.min(b.w(), 560);

@@ -28,6 +28,11 @@ public final class SkyGlassBridge implements Function<Object, Object> {
 			case "version" -> FabricLoader.getInstance().getModContainer("skyattribute").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 			case "chats" -> ModPaths.root().resolve("chats").toString();
 			case "context" -> context();
+			case "settings" -> SettingsExport.list();
+			case "settings-saved" -> {
+				SettingsExport.saved();
+				yield Boolean.TRUE;
+			}
 			default -> null;
 		};
 	}

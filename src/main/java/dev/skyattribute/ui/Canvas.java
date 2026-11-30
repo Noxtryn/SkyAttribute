@@ -353,6 +353,32 @@ public final class Canvas {
 	}
 
 	/**
+	 * The player's own skin face ({@code size} units, hat layer on it), like SkyGlass's profile circle (redesign R3). False while the
+	 * game does not know the skin yet (then the caller draws something else).
+	 */
+	public boolean face(int x, int y, int size) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.player == null || mc.getConnection() == null || alpha < 0.5f) return false;
+		net.minecraft.client.multiplayer.PlayerInfo info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+		if (info == null) return false;
+		flush();
+		net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(g, info.getSkin().body().texturePath(), x, y, size, true, false,
+				0xFFFFFFFF);
+		return true;
+	}
+
+	/**
+	 * One cell of a texture sheet ({@code cell} pixels square at {@code u, v}) drawn {@code size} units big - the app icons (redesign
+	 * R5). Like {@link #image}: shapes are given out first, text lies on top afterwards.
+	 */
+	public void sprite(net.minecraft.resources.Identifier texture, int texW, int texH, int u, int v, int cell, int x, int y, int size) {
+		int c = Argb.fade(0xFFFFFFFF, alpha);
+		if (Argb.a(c) < 8 || size <= 0) return;
+		flush();
+		g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, size, size, cell, cell, texW, texH, c);
+	}
+
+	/**
 	 * Bild (ganze Textur) als ein GUI-Element in {@code size} x {@code size} Einheiten. Minecraft lädt die Textur erst beim
 	 * ersten Zeichnen (TextureManager.getTexture, am Quelltext geprüft). Gibt vorher die Flächen ab, Text liegt danach darüber.
 	 */

@@ -76,11 +76,21 @@ public final class HomePage extends Page {
 		return w;
 	}
 
+	private final List<Tile> tiles = new ArrayList<>();
+
+	private Tile tile(DashboardPage page, String title) {
+		Tile t = add(new Tile(page, title));
+		t.onClick(() -> nav.open(page, null));
+		tiles.add(t);
+		return t;
+	}
+
 	private void rebuild() {
 		children.clear();
 		cards.clear();
 		cardRows.clear();
 		starters.clear();
+		tiles.clear();
 		empty = null;
 		shownState = ShardDb.state();
 		seenVersion = PlanCache.version();
@@ -132,6 +142,21 @@ public final class HomePage extends Page {
 			return;
 		}
 		PlanResult r = PlanCache.result();
+
+		// the tiles: everything important at a glance (redesign R3)
+		int active = 0;
+		for (Goal g : p.goals) if (!g.paused) active++;
+		Tile plan = tile(DashboardPage.PLANNER, "Plan").caption(active + " goal" + (active == 1 ? "" : "s") + (p.goals.size() > active ? " · " + (p.goals.size() - active) + " paused" : ""));
+		if (r == null) plan.value("…");
+		else plan.value(Math.round(r.totalProgress * 100) + " %").progress((float) r.totalProgress);
+		PlanResult.NextStep first = r == null || r.nextSteps.isEmpty() ? null : r.nextSteps.get(0);
+		tile(first != null && first.kind() == PlanResult.StepKind.FUSE ? DashboardPage.FUSION : DashboardPage.PLANNER, "Next")
+				.value(r == null ? "…" : r.nextSteps.isEmpty() ? "Done" : String.valueOf(r.nextSteps.size())).caption(first == null ? "Nothing left to do" : first.title());
+		StockStore stock = StockStore.get();
+		tile(DashboardPage.MY_SHARDS, "My Shards").value(String.valueOf(stock.kinds())).caption(stock.total() + " shards in all");
+		int full = fullCount();
+		Tile traps = tile(DashboardPage.HUD, "Traps").value(full > 0 ? full + " full" : "OK").caption(full > 0 ? "Empty them" : "No full trap");
+		if (full > 0) traps.valueColor(Palette.theme().warning());
 
 		Card goals = card("Goal progress");
 		for (Goal g : p.goals) {
@@ -380,6 +405,14 @@ public final class HomePage extends Page {
 			}
 			contentHeight = starters.isEmpty() ? 0 : y - b.y();
 			return;
+		}
+		if (!tiles.isEmpty()) {
+			int per = w >= 520 ? 4 : 2;
+			int tw = (w - (per - 1) * Ui.GAP) / per;
+			for (int i = 0; i < tiles.size(); i++) {
+				tiles.get(i).bounds(new Rect(x + (i % per) * (tw + Ui.GAP), y + (i / per) * (Tile.H + Ui.GAP), tw, Tile.H));
+			}
+			y += ((tiles.size() + per - 1) / per) * (Tile.H + Ui.GAP);
 		}
 		boolean two = w >= 460 && cards.size() > 1;
 		int colW = two ? (w - Ui.GAP) / 2 : w;

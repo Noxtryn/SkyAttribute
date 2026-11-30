@@ -109,6 +109,9 @@ final class AssistantPanel extends Panel {
 		/** Zählt Änderungen; die Anzeige des Eintrags wird dann neu gebaut. */
 		int version;
 
+		/** When the question was asked and when the answer came (ms; redesign R4: the time under the answer). */
+		long at = System.currentTimeMillis(), answeredAt;
+
 		Entry(String user) {
 			this.user = user;
 		}
@@ -150,6 +153,9 @@ final class AssistantPanel extends Panel {
 	private String queued;
 
 	private final IconButton newChat = new IconButton(Icon.NEW_CHAT, "New chat");
+	private final IconButton chats = new IconButton(Icon.CLOCK, "Your chats");
+	private final IconButton wide = new IconButton(Icon.EXPAND, "Wide chat");
+	private static final java.time.format.DateTimeFormatter TIME = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
 	private final TipLabel status = new TipLabel(Typo.Role.MUTED, true);
 	private final TipLabel counter = new TipLabel(Typo.Role.MUTED, false);
 	private final Tips tips = new Tips();
@@ -182,6 +188,11 @@ final class AssistantPanel extends Panel {
 			restore();
 		}
 		newChat.onClick(this::newChat);
+		chats.onClick(this::openChatList);
+		wide.onClick(() -> {
+			Settings.get().assistantWide = !Settings.get().assistantWide;
+			Settings.changed();
+		});
 		input.onSubmit(this::submit);
 		input.onUp(() -> {
 			if (!inputs.isEmpty()) input.value(inputs.get(inputs.size() - 1));
@@ -192,6 +203,8 @@ final class AssistantPanel extends Panel {
 			else submit(input.value());
 		});
 		add(newChat);
+		add(chats);
+		add(wide);
 		add(status);
 		add(counter);
 		add(tips);
@@ -531,6 +544,7 @@ final class AssistantPanel extends Panel {
 			pe.reply = Texts.in(lang(), () -> new Reply.Builder("ERROR").notUnderstood().text(Texts.t("err.panel")).build());
 		}
 		boolean model = pe.model;
+		pe.answeredAt = System.currentTimeMillis();
 		Reply done = pe.reply;
 		lastAnswer = (done == null ? "?" : done.source() + (done.via() == null || done.via().isEmpty() ? "" : "(" + done.via() + ")") + " " + done.intent()
 				+ " " + done.lang()) + String.format(Locale.ROOT, ", %.1f s",
@@ -649,13 +663,21 @@ final class AssistantPanel extends Panel {
 		if (!history.isEmpty()) return;
 		dev.skyattribute.chat.ChatLog last = ChatHistory.restore();
 		if (last == null) return;
-		for (dev.skyattribute.chat.ChatLog.Message m : last.messages()) {
+		load(last);
+	}
+
+	/** A saved chat into the talk (text and shard chips; buttons are not saved). */
+	private static void load(dev.skyattribute.chat.ChatLog chat) {
+		for (dev.skyattribute.chat.ChatLog.Message m : chat.messages()) {
 			if (m.user()) {
-				history.add(new Entry(m.text()));
+				Entry u = new Entry(m.text());
+				u.at = m.at();
+				history.add(u);
 				continue;
 			}
 			if (history.isEmpty() || history.getLast().reply != null) continue;
 			Entry e = history.getLast();
+			e.answeredAt = m.at();
 			Lang l = Assistant.language(e.user, List.of(), null);
 			e.reply = Texts.in(l, () -> {
 				Reply.Builder b = new Reply.Builder("RESTORED");
@@ -666,6 +688,46 @@ final class AssistantPanel extends Panel {
 		}
 		// a question whose answer never came is left out
 		if (!history.isEmpty() && history.getLast().reply == null) history.removeLast();
+	}
+
+	/** The saved chats as a menu (redesign R4): title (or the first question) and when; one click opens it. */
+	private void openChatList() {
+		List<dev.skyattribute.ui.overlay.MenuOverlay.Item> items = new ArrayList<>();
+		long now = System.currentTimeMillis();
+		for (dev.skyattribute.chat.ChatLog c : ChatHistory.recent(12)) {
+			if (c.isEmpty()) continue;
+			String title = c.title().isBlank() ? c.messages().get(0).text() : c.title();
+			items.add(dev.skyattribute.ui.overlay.MenuOverlay.Item.of(Typo.fit(title, 150, Typo.Role.BODY) + "  ·  " + ago(now - c.updated()), Icon.CHAT, false,
+					() -> {
+						if (pendingEntry != null) return;
+						history.clear();
+						views.clear();
+						ChatHistory.open(c);
+						load(c);
+						undoSnapshot = null;
+						undoEntry = null;
+						held = null;
+						scrollToLatest = true;
+						rebuildMessages();
+					}));
+		}
+		if (items.isEmpty()) items.add(dev.skyattribute.ui.overlay.MenuOverlay.Item.of("No saved chats yet", null, false, () -> {}));
+		ctx.overlays.open(new dev.skyattribute.ui.overlay.MenuOverlay(chats.bounds(), items, () -> {}));
+	}
+
+	private static String ago(long ms) {
+		long m = ms / 60_000;
+		if (m < 1) return "now";
+		if (m < 60) return m + " min";
+		if (m < 48 * 60) return m / 60 + " h";
+		return m / (24 * 60) + " d";
+	}
+
+	/** "12:34" or "12:34 · simple answer". */
+	private static String withTime(String marker, long at) {
+		if (at <= 0) return marker;
+		String t = TIME.format(java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()));
+		return marker.isEmpty() ? t : t + "  ·  " + marker;
 	}
 
 	/** Neuer Chat: Verlauf leeren (eine laufende Antwort des Modells wird abgebrochen). */
@@ -687,6 +749,8 @@ final class AssistantPanel extends Panel {
 	private void applyLang() {
 		input.placeholder(Texts.t(curLang, "ai.placeholder"));
 		newChat.tooltip = Texts.t(curLang, "ai.newChat");
+		wide.active = Settings.get().assistantWide;
+		wide.tooltip = Settings.get().assistantWide ? "Narrow chat" : "Wide chat";
 		send.tooltip = Texts.t(curLang, send.stopMode ? "ai.stop" : "ai.send");
 		updateHeader();
 		rebuildSuggestions();
@@ -805,8 +869,10 @@ final class AssistantPanel extends Panel {
 		int y0 = b.y();
 		// Kopf: Symbol und Name, rechts "Neuer Chat"; darunter Punkt + Weg · Modell, rechts die Fragen für heute
 		newChat.bounds(new Rect(right - Ui.CONTROL_H + 4, y0 + 5, Ui.CONTROL_H - 2, Ui.CONTROL_H - 2));
+		chats.bounds(new Rect(newChat.bounds().x() - Ui.CONTROL_H, y0 + 5, Ui.CONTROL_H - 2, Ui.CONTROL_H - 2));
+		wide.bounds(new Rect(chats.bounds().x() - Ui.CONTROL_H, y0 + 5, Ui.CONTROL_H - 2, Ui.CONTROL_H - 2));
 		nameX = x0 + LOGO + 6;
-		nameShown = Typo.fit(NAME, newChat.bounds().x() - 4 - nameX, Typo.Role.HEADING);
+		nameShown = Typo.fit(NAME, wide.bounds().x() - 4 - nameX, Typo.Role.HEADING);
 		layoutStatusRow(x0, right, y0 + 24);
 		int top = y0 + Ui.CHAT_HEAD_H + 4;
 		// Tipps (eine Zeile, aufklappbar)
@@ -819,17 +885,23 @@ final class AssistantPanel extends Panel {
 		}
 		// Eingabe
 		int inPad = Ui.S8 + 2;
+		// a wide chat (redesign R4) reads better in a middle column of at most 460 px
+		int colX = b.x() + inPad, colW = b.w() - 2 * inPad;
+		if (b.w() > 2 * Ui.ASSIST_W) {
+			colW = Math.min(colW, 460);
+			colX = b.x() + (b.w() - colW) / 2;
+		}
 		int inputY = b.bottom() - inPad - Ui.CHAT_INPUT_H;
-		input.bounds(new Rect(b.x() + inPad, inputY, b.w() - 2 * inPad, Ui.CHAT_INPUT_H));
+		input.bounds(new Rect(colX, inputY, colW, Ui.CHAT_INPUT_H));
 		int sb = Ui.CHAT_INPUT_H - 4;
 		send.bounds(new Rect(input.bounds().right() - sb - 2, inputY + 2, sb, sb));
 		int bottom = inputY - Ui.S8;
 		// Vorschläge: eine Zeile, nur was passt
 		if (!suggestions.isEmpty()) {
-			int sy = inputY - Chip.H - 6, sx = b.x() + inPad;
+			int sy = inputY - Chip.H - 6, sx = colX;
 			for (Chip c : suggestions) {
 				int cw = c.preferredWidth();
-				c.visible = sx + cw <= b.right() - inPad;
+				c.visible = sx + cw <= colX + colW;
 				if (c.visible) {
 					c.bounds(new Rect(sx, sy, cw, Chip.H));
 					sx += cw + 4;
@@ -841,7 +913,7 @@ final class AssistantPanel extends Panel {
 		boolean stick = scroll.atEnd();
 		Rect area = new Rect(b.x() + 2, top, b.w() - 4, Math.max(20, bottom - top));
 		scroll.bounds(area);
-		int mx = b.x() + inPad, mw = b.w() - 2 * inPad - 3;
+		int mx = colX, mw = colW - 3;
 		int my = area.y() + Ui.S4;
 		Widget last = null;
 		for (Widget m : messages.children()) {
@@ -1245,7 +1317,8 @@ final class AssistantPanel extends Panel {
 				rows.add(add(ai));
 				return;
 			}
-			ai = new AiMsg(e, replyParts(e), marker(e.reply), true);
+			ai = new AiMsg(e, replyParts(e), withTime(marker(e.reply), e.answeredAt > 0 ? e.answeredAt : e.at), true);
+			ai.copyable(e.reply.plainText(false));
 			rows.add(add(ai));
 		}
 
@@ -1428,6 +1501,12 @@ final class AssistantPanel extends Panel {
 		private final int[] start;
 		private int total;
 		private int measuredFor = -1, bubbleW, bubbleH, height;
+		private Copy copy;
+
+		/** A small copy button in the bubble's corner (redesign R4). */
+		void copyable(String text) {
+			if (text != null && !text.isBlank()) copy = add(new Copy(text));
+		}
 
 		AiMsg(Entry e, List<Part> parts, String marker, boolean reveal) {
 			this.e = e;
@@ -1446,7 +1525,7 @@ final class AssistantPanel extends Panel {
 		int heightFor(int w) {
 			if (w == measuredFor) return height;
 			measuredFor = w;
-			int maxBubble = w - Ui.AVATAR - 4;
+			int maxBubble = w - Ui.AVATAR - 4 - (copy != null ? 15 : 0);
 			int inner = maxBubble - 2 * Ui.BUBBLE_PAD;
 			int nat = 0;
 			boolean compact = true;
@@ -1478,6 +1557,7 @@ final class AssistantPanel extends Panel {
 		protected void layout() {
 			heightFor(b.w());
 			int bx = b.x() + Ui.AVATAR + 4, iw = bubbleW - 2 * Ui.BUBBLE_PAD, y = b.y() + 6;
+			if (copy != null) copy.bounds(new Rect(bx + bubbleW + 3, b.y() + 1, 11, 11));
 			for (Part p : parts) {
 				int ph = p.heightFor(iw);
 				p.bounds(new Rect(bx + Ui.BUBBLE_PAD, y, iw, ph));
@@ -1546,7 +1626,29 @@ final class AssistantPanel extends Panel {
 			if (!marker.isEmpty() && shown >= total) {
 				x.c.text(marker, bx + 3, b.y() + bubbleH + 3, Typo.Role.MUTED, Palette.text3());
 			}
+			if (copy != null && shown >= total) copy.render(x);
 			if (alpha < 1f) x.c.popAlpha();
+		}
+	}
+
+	/** The copy button of an answer: faint, clearer under the mouse; a click copies and says so. */
+	private static final class Copy extends Pressable {
+		private final String text;
+
+		Copy(String text) {
+			this.text = text;
+			tooltip = "Copy";
+		}
+
+		@Override
+		protected void click(Ctx x) {
+			net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(text);
+			x.overlays.toast("Copied", Icon.CHECK, Palette.Status.SUCCESS);
+		}
+
+		@Override
+		public void render(Ctx x) {
+			x.c.icon(Icon.COPY, b.x() + 1, b.y() + 1, 1, Argb.mix(Palette.text3(), Palette.text1(), hoverT(x)));
 		}
 	}
 

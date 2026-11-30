@@ -220,6 +220,7 @@ final class DashboardRoot extends Panel implements Nav {
 		int assistW = s.assistantOpen ? Ui.ASSIST_W : 0;
 		if (d.w() - sideW - assistW < Ui.MAIN_MIN_W) assistW = 0; // zuerst Assistent einklappen
 		if (d.w() - sideW - assistW < Ui.MAIN_MIN_W) sideW = Ui.SIDEBAR_W; // dann die Seitenleiste
+		if (s.assistantOpen && s.assistantWide) assistW = d.w() - sideW; // the wide chat (redesign R4): the page steps aside
 		boolean expanded = sideW == Ui.SIDEBAR_W_EXPANDED;
 
 		sidebar.expanded(expanded);

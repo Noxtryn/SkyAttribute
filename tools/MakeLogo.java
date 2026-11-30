@@ -10,9 +10,10 @@ import java.io.File;
 /**
  * Erzeugt die Logo-Fassungen aus art/logo.png (Original bleibt außerhalb der Jar).
  * Aufruf aus dem Projektordner:   java tools/MakeLogo.java
- *   assets/skyattribute/icon.png               256 x 256, quadratisch (Mod-Icon)
+ *   assets/skyattribute/icon.png               512 x 512, quadratisch (Mod-Icon)
  *   assets/skyattribute/textures/gui/logo_64.png   64 x 64, runde Ecken als Transparenz (Kopfzeile)
  *   assets/skyattribute/textures/gui/logo_128.png 128 x 128, runde Ecken (About)
+ *   assets/skyattribute/textures/gui/logo_256.png 256 x 256, runde Ecken (groß bei hoher GUI-Skalierung, R5)
  * Verkleinert mit Flächenmittelung (kein Flimmern); die Rundung kostet so zur Laufzeit nichts.
  */
 public class MakeLogo {
@@ -20,9 +21,10 @@ public class MakeLogo {
 		BufferedImage src = ImageIO.read(new File("art/logo.png"));
 		if (src == null) throw new IllegalStateException("art/logo.png not readable");
 		String res = "src/main/resources/assets/skyattribute/";
-		write(scale(src, 256, 0), res + "icon.png");
+		write(scale(src, 512, 0), res + "icon.png"); // 512 since redesign R5 (sharper in the mod list)
 		write(scale(src, 64, 0.24f), res + "textures/gui/logo_64.png");
 		write(scale(src, 128, 0.24f), res + "textures/gui/logo_128.png");
+		write(scale(src, 256, 0.24f), res + "textures/gui/logo_256.png"); // redesign R5: large logos at high GUI scales
 	}
 
 	/** Verkleinern; {@code round} > 0: Ecken mit diesem Anteil der Kantenlänge abrunden (weiche Kante). */

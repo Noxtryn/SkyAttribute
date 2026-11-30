@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class Logo {
 	private static final Identifier SMALL = Identifier.fromNamespaceAndPath(SkyAttribute.MOD_ID, "textures/gui/logo_64.png");
+	private static final Identifier HUGE = Identifier.fromNamespaceAndPath(SkyAttribute.MOD_ID, "textures/gui/logo_256.png");
 	private static final Identifier LARGE = Identifier.fromNamespaceAndPath(SkyAttribute.MOD_ID, "textures/gui/logo_128.png");
 	private static final String GUARD = "logo";
 
@@ -21,8 +22,10 @@ public final class Logo {
 	public static void draw(Canvas c, int x, int y, int size) {
 		if (!Guard.disabled(GUARD)) {
 			try {
-				boolean large = size * c.pixelScale() > 64;
-				c.image(large ? LARGE : SMALL, large ? 128 : 64, x, y, size);
+				int px = size * c.pixelScale();
+				if (px > 128) c.image(HUGE, 256, x, y, size);
+				else if (px > 64) c.image(LARGE, 128, x, y, size);
+				else c.image(SMALL, 64, x, y, size);
 				return;
 			} catch (Throwable t) {
 				Guard.fail(GUARD, t);

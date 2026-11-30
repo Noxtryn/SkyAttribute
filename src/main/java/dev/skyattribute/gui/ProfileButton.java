@@ -97,7 +97,10 @@ final class ProfileButton extends Pressable {
 		if (!shownFor.equals(PlanStore.active().name)) layout();
 		float hot = Math.max(hoverT(x), open ? 1f : 0f);
 		x.c.round(b, Ui.R_CONTROL, Argb.mix(Palette.control(), Argb.mix(Palette.control(), Palette.text1(), 0.10f), hot));
-		x.c.icon(Icon.USER, b.x() + Ui.S8, b.y() + (b.h() - Ui.ICON) / 2f, 1, Palette.accentText());
+		// a round frame with your skin's face (redesign R3, like SkyGlass); the person symbol until the game knows the skin
+		int fs = 12, fx = b.x() + 5, fy = b.y() + (b.h() - fs) / 2;
+		x.c.round(fx - 1, fy - 1, fs + 2, fs + 2, (fs + 2) / 2f, Palette.accent());
+		if (!x.c.face(fx + 1, fy + 1, fs - 2)) x.c.icon(Icon.USER, fx + (fs - Ui.ICON) / 2f, fy + (fs - Ui.ICON) / 2f, 1, Palette.onAccent());
 		x.c.text(shown, b.x() + Ui.S8 + Ui.ICON + Ui.S4 + 2, b.y() + (b.h() - Typo.capHeight(Typo.Role.BODY)) / 2, Typo.Role.BODY, Palette.text1());
 		x.c.icon(Icon.CHEVRON_DOWN, b.right() - Ui.S8 - Ui.ICON, b.y() + (b.h() - Ui.ICON) / 2f + 1, 1, Palette.text2());
 	}

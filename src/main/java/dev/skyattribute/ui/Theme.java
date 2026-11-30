@@ -58,6 +58,12 @@ public record Theme(
 			0xFF6E7380, 0xFF1F9C3A, 0xFF2F5FD9, 0xFF8A3FC4, 0xFFC27800,
 			0xFF2E8F4A, 0xFF1F7DC2, 0xFFC93A37);
 
+	/** The same theme with another window and side column (SkyGlass's glass density and tint, {@link SkyGlassLook}). */
+	public Theme withGlass(int window, int side) {
+		return new Theme(id, label, dark, window, side, surface, raised, control, hover, pressed, line, text1, text2, text3, shadow, scrim,
+				backdrop, knob, success, warning, danger, info, common, uncommon, rare, epic, legendary, forest, water, combat);
+	}
+
 	public static final Theme[] ALL = {GLASS, MIDNIGHT, DAYLIGHT};
 
 	public static Theme byId(String id) {
