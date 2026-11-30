@@ -7,6 +7,9 @@ SkyAttribute tells you what you need for a goal, where to get it, and brings you
 mobs outlined, a small HUD with what is left, and a helper at the Fusion Machine. It never uses the Bazaar or the Auction House
 in its plans.
 
+> **Comes inside [SkyGlass](https://github.com/Noxtryn/SkyGlass)** (since 30.11.2026, under Settings › AI Tools): one jar, with its own
+> window, pictures and settings. This jar on its own works as well.
+
 ## What it does
 
 - **Dashboard (K):** every attribute shard – what it gives at each level, where it is found, how it fuses.
