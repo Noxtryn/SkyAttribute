@@ -105,11 +105,19 @@ public final class ModelAssistant implements Assistant {
 			if (e.kind == LlmException.Kind.CANCELLED) return stopped();
 			return fallback(text, history, w, page, reason(e));
 		} catch (ModelPlan.Invalid e) {
+			Reply free = free(text, history, w, page, l, cancel, lang);
+			if (free != null) return free;
 			return fallback(text, history, w, page, e.getMessage() != null && e.getMessage().startsWith("unknown tool") ? Texts.t("model.unknownTool")
 					: Texts.t("model.bad"));
 		}
 		if (cancel.cancelled()) return stopped();
 		if (plan.calls().isEmpty()) {
+			// no command for SkyAttribute (30.11.2026): a free question - the chat of SkyGlass answers it with web search and every item,
+			// instead of a question back or "I cannot"; small talk stays short
+			if (plan.say().isBlank()) {
+				Reply free = free(text, history, w, page, l, cancel, lang);
+				if (free != null) return free;
+			}
 			if (!plan.question().isBlank()) {
 				Reply q = new Reply.Builder("MODEL_QUESTION").text(plan.question()).build();
 				return q.with(Reply.Source.MODEL, thought.toString(), thoughtMs, q.blocks());
@@ -198,6 +206,41 @@ public final class ModelAssistant implements Assistant {
 		this.quiet = quiet;
 		this.modelText = modelText;
 		return this;
+	}
+
+	/**
+	 * A free question to the online chat (the owner, 30.11.2026: "er soll viel mehr wissen ... und nicht sagen er kann mir nicht helfen"):
+	 * only with SkyAttribute's cloud (Claude), else null and the old answer stays.
+	 */
+	private Reply free(String text, List<Turn> history, World w, PageContext page, Listener l, LlmClient.Cancel cancel, Lang lang) {
+		if (!(client instanceof dev.skyattribute.assistant.llm.CloudClient cc)) return null;
+		try {
+			l.status(lang == Lang.DE ? "Suche im Internet…" : "Searching the web…");
+			dev.skyattribute.assistant.llm.CloudClient.FreeAnswer a = cc.freeChat(text, context(history, w, page) + " Asked in SkyAttribute (attribute shards).", cancel);
+			Reply r = freeReply(a.text(), dev.skyattribute.assistant.llm.CloudClient.hosts(a.sources()), lang);
+			return r.with(Reply.Source.MODEL, null, 0, r.blocks());
+		} catch (LlmException e) {
+			return null;
+		}
+	}
+
+	/** The free answer as a reply: its paragraphs (a "TODOS:" block as plain points), the hosts of its sources. Pure (tests). */
+	static Reply freeReply(String answer, String hosts, Lang lang) {
+		Reply.Builder b = new Reply.Builder("FREE_CHAT");
+		StringBuilder para = new StringBuilder();
+		for (String line : (answer == null ? "" : answer).split("\n")) {
+			String s = line.strip();
+			if (s.replace("*", "").equalsIgnoreCase("TODOS:")) s = lang == Lang.DE ? "Zu tun:" : "To do:";
+			if (s.isEmpty()) {
+				if (!para.isEmpty()) b.text(para.toString().strip());
+				para.setLength(0);
+				continue;
+			}
+			para.append(s).append('\n');
+		}
+		if (!para.isEmpty()) b.text(para.toString().strip());
+		if (hosts != null && !hosts.isBlank()) b.muted((lang == Lang.DE ? "Quellen: " : "Sources: ") + hosts);
+		return b.build();
 	}
 
 	private Reply fallback(String text, List<Turn> history, World w, PageContext page, String why) {

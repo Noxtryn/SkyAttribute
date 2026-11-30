@@ -275,6 +275,106 @@ public final class CloudClient implements LlmClient {
 		}
 	}
 
+	// ------------------------------------------------------------------ free questions (30.11.2026)
+
+	/** A free answer: the text and the pages it used (title, address). */
+	public record FreeAnswer(String text, List<String[]> sources) {
+	}
+
+	/** At most this long (the service thinks with Claude Opus, searches the web and reads whole pages; it gives up after 180 s). */
+	public static final int FREE_TIMEOUT_SECONDS = 190;
+
+	/** The body of a free question (public for the tests): the same app, the question, a short context. */
+	public String freeBody(String question, String context) {
+		JsonObject o = new JsonObject();
+		o.addProperty("v", 1);
+		o.addProperty("install", installId);
+		o.addProperty("mod", modVersion);
+		o.addProperty("app", "skyattribute");
+		o.addProperty("context", cut(context, 1500));
+		com.google.gson.JsonArray msgs = new com.google.gson.JsonArray();
+		JsonObject m = new JsonObject();
+		m.addProperty("role", "user");
+		m.addProperty("text", cut(question, 1000));
+		msgs.add(m);
+		o.add("messages", msgs);
+		return o.toString();
+	}
+
+	/**
+	 * A question that is no command for the mod's tools (the owner, 30.11.2026: "er soll viel mehr wissen ... und nicht sagen er kann mir
+	 * nicht helfen"): the same chat as SkyGlass AI ({@code POST /v1/chat}) - Claude with web search, every SkyBlock item, typos understood.
+	 * No daily limit since 30.11.2026 (the owner's wish); errors as {@link LlmException} like {@link #chat}.
+	 */
+	public FreeAnswer freeChat(String question, String context, Cancel cancel) throws LlmException {
+		HttpRequest hr = HttpRequest.newBuilder(URI.create(url + "/v1/chat")).timeout(Duration.ofSeconds(FREE_TIMEOUT_SECONDS))
+				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(freeBody(question, context), StandardCharsets.UTF_8)).build();
+		CompletableFuture<HttpResponse<String>> f = http.sendAsync(hr, HttpResponse.BodyHandlers.ofString());
+		cancel.onCancel(() -> f.cancel(true));
+		HttpResponse<String> resp;
+		try {
+			resp = f.get(FREE_TIMEOUT_SECONDS + 2, TimeUnit.SECONDS);
+		} catch (java.util.concurrent.TimeoutException e) {
+			f.cancel(true);
+			throw new LlmException(LlmException.Kind.TIMEOUT, "timeout");
+		} catch (java.util.concurrent.CancellationException e) {
+			throw new LlmException(LlmException.Kind.CANCELLED, "cancelled");
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new LlmException(LlmException.Kind.CANCELLED, "interrupted");
+		} catch (java.util.concurrent.ExecutionException e) {
+			throw new LlmException(LlmException.Kind.UNAVAILABLE, "not reachable");
+		} finally {
+			cancel.onCancel(null);
+		}
+		if (cancel.cancelled()) throw new LlmException(LlmException.Kind.CANCELLED, "cancelled");
+		return parseFree(resp.statusCode(), resp.body());
+	}
+
+	/** The service's answer to a free question (public for the tests). */
+	public static FreeAnswer parseFree(int code, String body) throws LlmException {
+		JsonObject o = null;
+		try {
+			JsonElement e = JsonParser.parseString(body == null ? "" : body);
+			if (e.isJsonObject()) o = e.getAsJsonObject();
+		} catch (RuntimeException e) {
+			o = null;
+		}
+		switch (code) {
+			case 200 -> {}
+			case 429 -> throw new LlmException(LlmException.Kind.LIMIT, "daily limit");
+			case 504 -> throw new LlmException(LlmException.Kind.TIMEOUT, "too slow");
+			case 503 -> throw new LlmException(LlmException.Kind.UNAVAILABLE, "busy" + detail(o));
+			default -> throw new LlmException(LlmException.Kind.HTTP, "HTTP " + code + detail(o));
+		}
+		String text = o == null ? "" : str(o, "text").strip();
+		if (text.isEmpty()) throw new LlmException(LlmException.Kind.BAD_RESPONSE, "no answer");
+		java.util.List<String[]> src = new java.util.ArrayList<>();
+		if (o.get("sources") instanceof com.google.gson.JsonArray a) {
+			for (JsonElement e : a) {
+				if (!(e instanceof JsonObject s)) continue;
+				String u = str(s, "url");
+				if (u.startsWith("https://") || u.startsWith("http://")) src.add(new String[]{str(s, "title"), u});
+				if (src.size() >= 5) break;
+			}
+		}
+		return new FreeAnswer(text, java.util.List.copyOf(src));
+	}
+
+	/** "wiki.hypixel.net · hypixel.net" - the hosts of the sources, short. */
+	public static String hosts(java.util.List<String[]> sources) {
+		java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+		for (String[] s : sources) {
+			try {
+				String h = URI.create(s[1]).getHost();
+				if (h != null) out.add(h.startsWith("www.") ? h.substring(4) : h);
+			} catch (RuntimeException ignored) {
+				// not an address
+			}
+		}
+		return String.join(" · ", out);
+	}
+
 	@Override
 	public void unload() {}
 

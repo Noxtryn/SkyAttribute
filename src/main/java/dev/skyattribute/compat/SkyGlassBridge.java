@@ -15,6 +15,11 @@ import net.minecraft.client.gui.screens.Screen;
  * <li>"name" / "version": the mod's name and version</li>
  * <li>"chats": the folder of the saved chats (format "skyglass-chat", {@code chat.ChatLog})</li>
  * <li>"context": a few lines for SkyGlass AI (AI 5): the active shard goals - never names or the inventory</li>
+ * <li>SkyAttribute as a tool of SkyGlass AI ({@link dev.skyattribute.assistant.ToolTalk}, {@link dev.skyattribute.gui.AiBridge},
+ * 30.11.2026): "ask" = true (it can be asked), "ask-begin" (a new question), "ask:&lt;one sentence&gt;" = a
+ * {@code CompletableFuture} of a map with "text" (the rules' answer) and "proposed" (a change that waits, "" when none) - worked out
+ * off the client thread -, "ask-pending" (that change in words), "ask-apply" / "ask-undo" (the player's click in SkyGlass - never the
+ * model) = what was done. Called on the client thread.</li>
  * </ul>
  * Anything else returns null.
  */
@@ -23,7 +28,19 @@ public final class SkyGlassBridge implements Function<Object, Object> {
 	public Object apply(Object in) {
 		if (in instanceof Screen parent) return new DashboardScreen(DashboardPage.HOME).parent(parent);
 		if (!(in instanceof String s)) return null;
+		if (s.startsWith("ask:")) return dev.skyattribute.gui.AiBridge.ask(s.substring(4));
 		return switch (s) {
+			case "ask" -> {
+				dev.skyattribute.gui.AiBridge.ready();
+				yield Boolean.TRUE;
+			}
+			case "ask-begin" -> {
+				dev.skyattribute.gui.AiBridge.begin();
+				yield Boolean.TRUE;
+			}
+			case "ask-pending" -> dev.skyattribute.gui.AiBridge.pending();
+			case "ask-apply" -> dev.skyattribute.gui.AiBridge.apply();
+			case "ask-undo" -> dev.skyattribute.gui.AiBridge.undo();
 			case "name" -> "SkyAttribute";
 			case "version" -> FabricLoader.getInstance().getModContainer("skyattribute").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 			case "chats" -> ModPaths.root().resolve("chats").toString();
