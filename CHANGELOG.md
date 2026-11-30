@@ -1,5 +1,11 @@
 # Changelog
 
+## Next
+
+- Everyone uses Claude now: the choice between a model on your PC, your own key and online is gone. One switch "Claude" (on = you
+  allow the online questions); off or without the service, the rules answer as before. Old settings are moved to Claude by themselves.
+- Start of the big redesign (both mods alike, in SkyGlass's style): plan in docs/REDESIGN.md.
+
 ## 1.0.0-rc.7 (2026-11-30)
 
 - Every assistant chat is saved (`config/skyattribute/chats/`, one file per chat, the format SkyGlass and SkyForge share), so it

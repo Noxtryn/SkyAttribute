@@ -178,7 +178,6 @@ public final class CloudRuntime {
 		Settings s = Settings.get();
 		if (OFF.equals(s.onlineModel)) return "Off · answers come from the local rules";
 		if (ASK.equals(s.onlineModel)) return "Asks once before the first question";
-		if (Settings.ASSIST_RULES.equals(s.assistantMode)) return "Not used: Advanced › Mode is \"Rules only\"";
 		if (fetching && left < 0) return "Checking…";
 		if (outdated) return "Update SkyAttribute to use it" + (minVersion.isEmpty() ? "" : " (needs " + minVersion + ")");
 		if (off) return "Paused by the service" + (offMessage.isEmpty() ? "" : " · " + offMessage);

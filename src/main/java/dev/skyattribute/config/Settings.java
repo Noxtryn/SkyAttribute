@@ -91,7 +91,7 @@ public final class Settings {
 	public String modelRemoteOk = "";
 	public static final String SOURCE_LOCAL = "local", SOURCE_KEY = "key", SOURCE_CLOUD = "cloud";
 	/** Woher das Modell im Modus "Model" kommt: Ollama auf diesem PC, eigener Schlüssel, SkyAttribute Cloud. */
-	public String modelSource = SOURCE_LOCAL;
+	public String modelSource = SOURCE_CLOUD;
 	/** Eigener Schlüssel: Voreinstellung, Adresse (mit Versionspfad), Modell, reasoning_effort ("" = weglassen). Der Schlüssel selbst liegt nur in api-key.txt. */
 	public String keyPreset = "groq", keyUrl = "https://api.groq.com/openai/v1", keyModel = "openai/gpt-oss-20b", keyReasoning = "low";
 	/** Einwilligung für den eigenen Schlüssel: genau diese Adresse (eine neue Adresse braucht eine neue Einwilligung). */
@@ -244,7 +244,7 @@ public final class Settings {
 		s.sidebarExpanded = getBool(o, "sidebarExpanded", s.sidebarExpanded);
 		s.assistantOpen = getBool(o, "assistantOpen", s.assistantOpen);
 		s.readToasts = getBool(o, "readToasts", s.readToasts);
-		s.assistantMode = oneOf(getString(o, "assistantMode", s.assistantMode), s.assistantMode, ASSIST_AUTO, ASSIST_RULES, ASSIST_MODEL);
+		s.assistantMode = ASSIST_AUTO; // seit 30.11.2026 keine Wahl mehr: Claude, wenn erlaubt, sonst die Regeln
 		s.modelText = getBool(o, "modelText", s.modelText);
 		s.assistantLang = oneOf(getString(o, "assistantLang", s.assistantLang), s.assistantLang, "auto", "de", "en");
 		s.modelUrl = getString(o, "modelUrl", s.modelUrl);
@@ -256,7 +256,7 @@ public final class Settings {
 		s.modelThink = getBool(o, "modelThink", s.modelThink);
 		s.modelTimeout = Math.max(5, Math.min(120, getInt(o, "modelTimeout", s.modelTimeout)));
 		s.modelRemoteOk = getString(o, "modelRemoteOk", s.modelRemoteOk);
-		s.modelSource = oneOf(getString(o, "modelSource", s.modelSource), s.modelSource, SOURCE_LOCAL, SOURCE_KEY, SOURCE_CLOUD);
+		s.modelSource = SOURCE_CLOUD; // seit 30.11.2026 nur Claude
 		s.keyPreset = getString(o, "keyPreset", s.keyPreset);
 		s.keyUrl = getString(o, "keyUrl", s.keyUrl);
 		s.keyModel = getString(o, "keyModel", s.keyModel);

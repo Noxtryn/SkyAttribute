@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
  * <li>a {@link Screen} (the screen to go back to): returns the dashboard (Home) that returns there when closed</li>
  * <li>"name" / "version": the mod's name and version</li>
  * <li>"chats": the folder of the saved chats (format "skyglass-chat", {@code chat.ChatLog})</li>
+ * <li>"context": a few lines for SkyGlass AI (AI 5): the active shard goals - never names or the inventory</li>
  * </ul>
  * Anything else returns null.
  */
@@ -26,7 +27,23 @@ public final class SkyGlassBridge implements Function<Object, Object> {
 			case "name" -> "SkyAttribute";
 			case "version" -> FabricLoader.getInstance().getModContainer("skyattribute").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 			case "chats" -> ModPaths.root().resolve("chats").toString();
+			case "context" -> context();
 			default -> null;
 		};
+	}
+
+	/** At most about 600 characters; empty when no goal is set or the shard data is not loaded yet. */
+	static String context() {
+		try {
+			var data = dev.skyattribute.data.ShardDb.get();
+			if (data == null) return "";
+			java.util.List<String> goals = new java.util.ArrayList<>();
+			for (var g : dev.skyattribute.config.PlanStore.active().activeGoals()) goals.add(g.label(data));
+			if (goals.isEmpty()) return "";
+			String s = "SkyAttribute (attribute shards): goals " + String.join(", ", goals) + ".";
+			return s.length() > 600 ? s.substring(0, 599) + "…" : s;
+		} catch (RuntimeException e) {
+			return "";
+		}
 	}
 }

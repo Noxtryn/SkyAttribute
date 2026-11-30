@@ -89,34 +89,18 @@ public final class ModelRuntime {
 	}
 
 	/**
-	 * Weg für die nächste Antwort, oder null (die Regeln antworten). Auto: lokales Modell, wenn bereit; sonst der eigene
-	 * Schlüssel, wenn eingerichtet und erlaubt; sonst die Cloud, wenn erlaubt und nutzbar (an, nicht zu alt, Grenze frei, Netz
-	 * da); sonst die Regeln.
+	 * Weg für die nächste Antwort, oder null (die Regeln antworten). Seit 30.11.2026 nur noch Claude über die Cloud (Besitzer: alle
+	 * nutzen Claude; kein lokales Modell, kein eigener Schlüssel mehr): wenn erlaubt und nutzbar, sonst die Regeln.
 	 */
 	public static Route route() {
-		Settings s = Settings.get();
-		if (Settings.ASSIST_RULES.equals(s.assistantMode)) return null;
-		if (Settings.ASSIST_MODEL.equals(s.assistantMode)) {
-			return switch (s.modelSource) {
-				case Settings.SOURCE_KEY -> Route.KEY;
-				case Settings.SOURCE_CLOUD -> CloudRuntime.available() ? Route.CLOUD : (addressAllowed(s.modelUrl) ? Route.LOCAL : null);
-				default -> addressAllowed(s.modelUrl) ? Route.LOCAL : null;
-			};
-		}
-		if (localReady()) return Route.LOCAL;
-		if (keyReady()) return Route.KEY;
-		if (CloudRuntime.usable()) return Route.CLOUD;
-		return null;
+		if (Settings.ASSIST_RULES.equals(Settings.get().assistantMode)) return null;
+		return CloudRuntime.usable() ? Route.CLOUD : null;
 	}
 
-	/**
-	 * Soll der Assistent vor dieser Frage einmal um Erlaubnis für die Cloud fragen? Nur wenn es die Cloud in dieser Jar gibt,
-	 * noch nicht entschieden ist und sonst kein Modell bereitsteht (lokal oder eigener Schlüssel).
-	 */
+	/** Soll der Assistent vor dieser Frage einmal um Erlaubnis für Claude fragen? (Cloud in dieser Jar, noch nicht entschieden.) */
 	public static boolean shouldAskForCloud() {
 		Settings s = Settings.get();
-		return CloudRuntime.available() && CloudRuntime.ASK.equals(s.onlineModel) && Settings.ASSIST_AUTO.equals(s.assistantMode)
-				&& !localReady() && !keyReady();
+		return CloudRuntime.available() && CloudRuntime.ASK.equals(s.onlineModel) && Settings.ASSIST_AUTO.equals(s.assistantMode);
 	}
 
 	/** Modell benutzen? (sonst die Regeln, ohne Hinweis) */
@@ -210,22 +194,11 @@ public final class ModelRuntime {
 	public static void checkSoon() {
 		// Cloud: einmal je Sitzung den Zustand (nur mit Einwilligung; sonst keine Verbindung)
 		CloudRuntime.fetchOnce();
-		Settings s = Settings.get();
-		if (Settings.ASSIST_RULES.equals(s.assistantMode) || !addressAllowed(s.modelUrl)) return;
-		if (checking || System.currentTimeMillis() - checkedAt < 60_000) return;
-		check();
 	}
 
 	/** Weg für den Knopf "Test": der gewählte Weg (Modus Model) bzw. der, den Auto gerade nehmen würde, sonst Local. */
 	static Route testRoute() {
-		Settings s = Settings.get();
-		Route r = route();
-		if (r != null) return r;
-		return switch (s.modelSource) {
-			case Settings.SOURCE_KEY -> Route.KEY;
-			case Settings.SOURCE_CLOUD -> CloudRuntime.available() ? Route.CLOUD : Route.LOCAL;
-			default -> Route.LOCAL;
-		};
+		return Route.CLOUD;
 	}
 
 	/** Knopf "Test": Zustand prüfen und eine winzige Frage stellen; Ergebnis als ein Satz. Ohne Einwilligung geht nichts hinaus. */

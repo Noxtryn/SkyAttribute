@@ -113,7 +113,7 @@ public final class SettingsPage extends Page {
 		boolean avail = dev.skyattribute.gui.CloudRuntime.available();
 		Toggle online = new Toggle(avail && dev.skyattribute.gui.CloudRuntime.ON.equals(s.onlineModel), v -> {
 			if (v) {
-				ctx.overlays.open(new dev.skyattribute.ui.overlay.DialogOverlay("Use the online model?", ONLINE_CONSENT, "Allow", false, () -> {
+				ctx.overlays.open(new dev.skyattribute.ui.overlay.DialogOverlay("Use Claude?", ONLINE_CONSENT, "Allow", false, () -> {
 					s.onlineModel = dev.skyattribute.gui.CloudRuntime.ON;
 					Settings.changed();
 					dev.skyattribute.gui.CloudRuntime.refresh();
@@ -126,7 +126,7 @@ public final class SettingsPage extends Page {
 			requestLayout();
 		});
 		online.enabled = avail;
-		row(c, new SettingRow("Online model", dev.skyattribute.gui.CloudRuntime.stateLine(), online));
+		row(c, new SettingRow("Claude", dev.skyattribute.gui.CloudRuntime.stateLine(), online));
 		String[] langs = {"auto", "de", "en"};
 		row(c, new SettingRow("Assistant language", null, new Segmented(new String[] {"Auto", "Deutsch", "English"}, indexOf(langs, s.assistantLang), i -> {
 			s.assistantLang = langs[i];
@@ -442,14 +442,13 @@ public final class SettingsPage extends Page {
 		Settings s = Settings.get();
 		seenModel = dev.skyattribute.gui.ModelRuntime.revision();
 		seenCloud = dev.skyattribute.gui.CloudRuntime.revision();
-		if (dev.skyattribute.gui.ModelRuntime.health() == null && !dev.skyattribute.gui.ModelRuntime.checking()) dev.skyattribute.gui.ModelRuntime.check();
 		dev.skyattribute.gui.CloudRuntime.fetchOnce();
-		Card top = card("Assistant");
+		Card top = card("Claude");
 		boolean avail = dev.skyattribute.gui.CloudRuntime.available();
 		Toggle online = new Toggle(avail && dev.skyattribute.gui.CloudRuntime.ON.equals(s.onlineModel), v -> {
 			if (v) {
 				// Einschalten ist eine Einwilligung: erst sagen, was gesendet wird
-				ctx.overlays.open(new dev.skyattribute.ui.overlay.DialogOverlay("Use the online model?", ONLINE_CONSENT, "Allow", false, () -> {
+				ctx.overlays.open(new dev.skyattribute.ui.overlay.DialogOverlay("Use Claude?", ONLINE_CONSENT, "Allow", false, () -> {
 					s.onlineModel = dev.skyattribute.gui.CloudRuntime.ON;
 					Settings.changed();
 					dev.skyattribute.gui.CloudRuntime.refresh();
@@ -464,10 +463,10 @@ public final class SettingsPage extends Page {
 			requestLayout();
 		});
 		online.enabled = avail;
-		row(top, new SettingRow("Online model", dev.skyattribute.gui.CloudRuntime.stateLine(), online));
+		row(top, new SettingRow("Claude", dev.skyattribute.gui.CloudRuntime.stateLine(), online));
 		row(top, new Label(avail ? "Understands free sentences without installing anything. Sends only your sentence and a short context "
 				+ "to SkyAttribute Cloud; never your player name, UUID, server or inventory. Off: the local rules answer."
-				: "This build has no online model. The local rules answer; a local model (Ollama) or your own key are under Advanced.",
+				: "This build has no online service. The local rules answer.",
 				Typo.Role.MUTED).wrap());
 		Button privacy = new Button("What is sent", Button.Style.PLAIN);
 		privacy.onClick(() -> ctx.overlays.open(new dev.skyattribute.ui.overlay.DialogOverlay("Privacy",
@@ -482,129 +481,21 @@ public final class SettingsPage extends Page {
 					Settings.changed();
 				})));
 
-		Card more = card("Advanced");
-		Button toggleAdv = new Button(showAdvanced ? "Hide" : "Show", Button.Style.PLAIN);
-		toggleAdv.onClick(() -> {
-			showAdvanced = !showAdvanced;
-			build();
-			requestLayout();
-		});
-		row(more, new SettingRow("Advanced settings", "Mode, local model (Ollama), own key, model options",
-				new Fixed(toggleAdv, Math.max(60, toggleAdv.preferredWidth()))));
-		if (!showAdvanced) return;
-
-		Card modeCard = card("Mode");
-		String[] modes = {Settings.ASSIST_AUTO, Settings.ASSIST_RULES, Settings.ASSIST_MODEL};
-		int modeSel = 0;
-		for (int i = 0; i < modes.length; i++) if (modes[i].equals(s.assistantMode)) modeSel = i;
-		row(modeCard, new SettingRow("Mode", "A model understands free sentences; the rules are the backup",
-				new Segmented(new String[] {"Auto", "Rules only", "Always model"}, modeSel, i -> {
-					s.assistantMode = modes[i];
+		Card more = card("Answers");
+		row(more, new SettingRow("Claude writes the answer text", "Off: the sentence above the table comes from a fixed template (faster, "
+				+ "invents nothing)", new Toggle(s.modelText, v -> {
+					s.modelText = v;
 					Settings.changed();
-					if (i != 1) dev.skyattribute.gui.ModelRuntime.check();
-					build();
-					requestLayout();
 				})));
-		row(modeCard, new Label(switch (s.assistantMode) {
-			case Settings.ASSIST_RULES -> "Rules only: fixed phrases on this PC, no model, no network.";
-			case Settings.ASSIST_MODEL -> "Always model: always asks the source below; if it fails, the rules answer and say why.";
-			default -> "Auto: the local model if Ollama is ready, else your own key (if set up), else the online model (if on), "
-					+ "else the local rules, quietly.";
-		}, Typo.Role.MUTED).wrap());
-
-		Card mode = card("Local model (Ollama)");
-		var h = dev.skyattribute.gui.ModelRuntime.health();
-		String state;
-		Palette.Status col;
-		if (dev.skyattribute.gui.ModelRuntime.checking()) {
-			state = "Checking…";
-			col = Palette.Status.INFO;
-		} else if (h == null) {
-			state = "Not checked yet";
-			col = Palette.Status.NEUTRAL;
-		} else {
-			state = switch (h.state()) {
-				case NOT_FOUND -> "Ollama not found";
-				case MODEL_MISSING -> "Model missing";
-				case READY -> "Ready";
-				case ERROR -> "Error";
-			};
-			col = switch (h.state()) {
-				case READY -> Palette.Status.SUCCESS;
-				case MODEL_MISSING -> Palette.Status.WARNING;
-				case NOT_FOUND, ERROR -> Palette.Status.DANGER;
-			};
-		}
 		Button test = new Button("Test", Button.Style.TINTED);
-		test.tooltip = "Checks the server and asks the model one tiny question";
+		test.tooltip = "Asks Claude one tiny question";
 		test.onClick(() -> {
 			testResult = "Testing…";
 			dev.skyattribute.gui.ModelRuntime.test(r -> testResult = r);
 			build();
 			requestLayout();
 		});
-		Badge stBadge = Badge.status(state, col);
-		row(mode, new SettingRow("Status", h == null || h.server().isEmpty() ? null : h.server() + " " + h.version(), new Pair(stBadge, test)));
-		if (h != null && h.state() != dev.skyattribute.assistant.llm.LlmClient.State.READY) row(mode, new Label(h.message(), Typo.Role.MUTED).wrap());
-		if (!testResult.isEmpty()) row(mode, new Label(testResult, Typo.Role.MUTED).wrap());
-		if (!dev.skyattribute.gui.ModelRuntime.addressAllowed(s.modelUrl)) {
-			row(mode, new Label("The address is outside this computer and was not confirmed; the local rules answer.", Typo.Role.MUTED).wrap());
-		}
-
-		Card model = mode; // derselbe Kasten: Ollama auf diesem PC
-		TextField url = new TextField(Settings.DEFAULT_MODEL_URL).maxLength(200);
-		url.value(s.modelUrl);
-		url.onSubmit(v -> setUrl(v.trim()));
-		row(model, new SettingRow("Address", "Ollama or OpenAI-compatible; localhost stays on this PC",
-				new Fixed(url, 170)));
-		TextField name = new TextField(Settings.DEFAULT_MODEL).maxLength(80);
-		name.value(s.modelName);
-		name.onSubmit(v -> {
-			if (v.isBlank()) return;
-			s.modelName = v.trim();
-			Settings.changed();
-			dev.skyattribute.gui.ModelRuntime.check();
-			ctx.overlays.toast("Model set to " + s.modelName, Icon.CHECK, Palette.Status.SUCCESS);
-		});
-		String installed = h == null || h.models().isEmpty() ? "Name as the server knows it, then Enter"
-				: "Installed: " + String.join(", ", h.models().stream().limit(6).toList());
-		row(model, new SettingRow("Model", installed, new Fixed(name, 120)));
-		int[] keeps = {0, 30, 120, 600};
-		int sel = 1;
-		for (int i = 0; i < keeps.length; i++) if (keeps[i] == s.modelKeepAlive) sel = i;
-		row(model, new SettingRow("Unload after", "Frees graphics memory after an answer",
-				new Segmented(new String[] {"Now", "30 s", "2 min", "10 min"}, sel, i -> {
-					s.modelKeepAlive = keeps[i];
-					Settings.changed();
-				})));
-
-		sources(s);
-
-		Card adv = card("Model options");
-		row(adv, new SettingRow("Model writes the answer text", "Off: the sentence above the table comes from a fixed template (faster, "
-				+ "invents nothing)", new Toggle(s.modelText, v -> {
-					s.modelText = v;
-					Settings.changed();
-				})));
-		row(adv, new SettingRow("CPU only", "No graphics memory; waits up to 60 s. On laptops it is slow and the game stutters",
-				new Toggle(s.modelCpuOnly, v -> {
-					s.modelCpuOnly = v;
-					Settings.changed();
-				})));
-		row(adv, new SettingRow("Let the model think", "Thinking models answer slower, sometimes better", new Toggle(s.modelThink, v -> {
-			s.modelThink = v;
-			Settings.changed();
-		})));
-		row(adv, new SettingRow("Show thinking", "Instead of only \"Thought for 3 s\"", new Toggle(s.modelShowThinking, v -> {
-			s.modelShowThinking = v;
-			Settings.changed();
-		})));
-		Card guide = card("No Ollama yet?");
-		row(guide, new Label("1. Install Ollama from ollama.com (Windows: the installer, or \"winget install Ollama.Ollama\"). It runs "
-				+ "quietly in the background and only works when you ask something.", Typo.Role.MUTED).wrap());
-		row(guide, new Label("2. Open a terminal and type: ollama pull " + Settings.DEFAULT_MODEL + "  (about 3.4 GB, once).", Typo.Role.MUTED).wrap());
-		row(guide, new Label("3. Keep \"Auto\" (or choose \"Local model\") and press Test. Everything stays on your PC; without Ollama the "
-				+ "local rules answer as before.", Typo.Role.MUTED).wrap());
+		row(more, new SettingRow("Status", testResult.isEmpty() ? "Now: " + dev.skyattribute.gui.ModelRuntime.badge() : testResult, new Fixed(test, 60)));
 	}
 
 	/** Fusion-Helfer: Panel, Markierung, Schutz, Hilfstaste, Hinweise. */
