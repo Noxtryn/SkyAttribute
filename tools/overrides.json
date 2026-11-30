@@ -1,0 +1,29 @@
+{
+	"_comment": "Korrekturen von Hand. effects: ersetzt alle Effekte eines Shards. sources: zusätzliche Fundorte. Jeder Eintrag mit Grund.",
+	"effects": {
+		"R7": [
+			{"l1": 10, "l10": 100, "unit": "PERCENT", "stat": "Galatea Beacon Effect", "condition": "The effects of Galatea's beacons are stronger on you", "kind": "TEXT", "_why": "Bereich steht vor dem Stat"},
+			{"l1": 0.1, "l10": 1, "unit": "PERCENT", "stat": "Signal Enhancer Chance", "condition": "in Tree Gifts", "kind": "TEXT", "_why": "Satz ohne farbigen Stat"}
+		],
+		"E66": [
+			{"l1": 29, "l10": 20, "unit": "FLAT", "stat": "Gemstone Spread", "condition": "+0.5 Gemstone Spread for every this much Cold Resistance, while in the Glacite Mineshafts", "kind": "TEXT", "scaling": "INTERPOLATED", "_why": "Wert sinkt mit dem Level (Kälte je +0.5 Spread), nicht Level x Wert"}
+		],
+		"L10": [
+			{"l1": 750, "l10": 300, "unit": "SECONDS", "stat": "Hitman Egg Interval", "condition": "Finds a Hitman Egg this often during Hoppity's Hunt", "kind": "TEXT", "scaling": "INTERPOLATED", "_why": "Intervall sinkt mit dem Level"}
+		],
+		"L22": [
+			{"l1": 2.5, "l10": 25, "unit": "PERCENT", "stat": "Rainbow Feather Chance", "condition": "chance to get a bonus Rainbow Feather when hunting a SPARKLING Critter in the Critter Safari", "kind": "TEXT", "_why": "Symbol gehört zu 'Critter', kein Stat"}
+		],
+		"R77": [
+			{"l1": 1, "l10": 10, "unit": "FLAT", "stat": "Ore Fortune", "condition": "for your Goblin Pet", "kind": "TEXT", "_why": "Gilt für das Pet, nicht für den Spieler"}
+		],
+		"U91": [
+			{"l1": 1, "l10": 10, "unit": "PERCENT", "stat": "Sprayonator Material Chance", "condition": "chance for Pests to drop an extra Sprayonator Material", "kind": "TEXT", "_why": "Symbol gehört zu 'Pests', kein Stat"}
+		],
+		"E63": [
+			{"l1": 5, "l10": 50, "unit": "FLAT", "stat": "Mining Speed", "condition": "while in the Mines of Divan", "kind": "STAT", "_why": "Bedingung gilt für beide Stats"},
+			{"l1": 2.5, "l10": 25, "unit": "FLAT", "stat": "Ore Fortune", "condition": "while in the Mines of Divan", "kind": "STAT", "_why": "Bedingung gilt für beide Stats"}
+		]
+	},
+	"sources": {}
+}

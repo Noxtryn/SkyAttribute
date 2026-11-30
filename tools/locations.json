@@ -1,0 +1,1219 @@
+{
+ "_comment": "Ort/Tier/NPC/Baum/Zeile -> Insel. origin: game line (steht so in der Zeile), planner (vom Planer bestätigt), wiki fact (Fakt aus hypixelskyblock.minecraft.wiki, keine Texte übernommen), assumed (Annahme). Nur 'assumed' wird in der Mod mit '?' gezeigt. 'Anywhere' = kein fester Ort. Tiere: exakter Name; match=suffix/prefix erlaubt Varianten (\"Exalted Harpy\", \"Prince Bernhard\"). group: Aktivität für den Playstyle (diana, dungeon, kuudra, slayer, fishing, rift). condition: Bedingung (z. B. nur mit Diana). split: eine Zeile gilt für mehrere Gegner/Inseln. regions: Erkennung im Spiel (Area-Zeile oder Scoreboard-Ort enthält ein Stichwort); eine Region mit parent gewinnt vor der Elterninsel.",
+ "places": {
+  "Galatea": {
+   "island": "Galatea",
+   "origin": "game line"
+  },
+  "Backwater Bayou": {
+   "island": "Backwater Bayou",
+   "origin": "game line"
+  },
+  "Crimson Isle": {
+   "island": "Crimson Isle",
+   "origin": "game line"
+  },
+  "Crystal Hollows": {
+   "island": "Crystal Hollows",
+   "origin": "game line"
+  },
+  "Crystal Hollows Jungle": {
+   "island": "Crystal Hollows",
+   "origin": "game line"
+  },
+  "Dwarven Mines": {
+   "island": "Dwarven Mines",
+   "origin": "game line"
+  },
+  "Jerry's Workshop": {
+   "island": "Jerry's Workshop",
+   "origin": "game line"
+  },
+  "The End": {
+   "island": "The End",
+   "origin": "game line"
+  },
+  "Catacombs": {
+   "island": "Catacombs",
+   "origin": "game line"
+  },
+  "Torrhus Canyon": {
+   "island": "Torrhus Canyon",
+   "origin": "game line"
+  },
+  "Lotus Atoll": {
+   "island": "Lotus Atoll",
+   "origin": "game line"
+  },
+  "Moonglade Marsh": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Murkwater Loch": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Murkwater Depths": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Murkwater Shallows": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Drowned Reliquary": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Kelpwoven Tunnels": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Tranquility Sanctum": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Wyrmgrove Tomb": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Stride-Ember Fissure": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Howling Cave": {
+   "island": "The Park",
+   "origin": "planner"
+  },
+  "Matriarch's Lair": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Smoldering Tomb": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Mystic Marsh": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Forest Biome of the Critter Safari": {
+   "island": "Critter Safari",
+   "origin": "planner"
+  },
+  "Cavern Biome of the Critter Safari": {
+   "island": "Critter Safari",
+   "origin": "planner"
+  },
+  "Icy Biome of the Critter Safari": {
+   "island": "Critter Safari",
+   "origin": "planner"
+  },
+  "Haunted Biome of the Critter Safari": {
+   "island": "Critter Safari",
+   "origin": "planner"
+  },
+  "Spring Depths": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact"
+  },
+  "Spring Shallows": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact"
+  },
+  "Spring Path": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact"
+  },
+  "Torrhus Springs": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact"
+  },
+  "Tomb Floodway": {
+   "island": "Galatea",
+   "origin": "assumed"
+  },
+  "Hotspot Haven": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Ant's Cave": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Squid Cave": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Honeyhives": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Honeyhive"
+  }
+ },
+ "mobs": {
+  "Kuudra": {
+   "island": "Kuudra",
+   "origin": "planner",
+   "group": "kuudra"
+  },
+  "Barbarian Duke X": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Kada Knight": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Bezal": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Cinderbat": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Flare": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Flaming Spider": {
+   "island": "Crimson Isle",
+   "origin": "planner"
+  },
+  "Magma Slug": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Lava Leech": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Lava Flame": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Fire Eel": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Taurus": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Thunder": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Lord Jawbus": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "group": "fishing"
+  },
+  "Inferno Demonlord": {
+   "island": "Crimson Isle",
+   "origin": "planner",
+   "match": "prefix",
+   "group": "slayer"
+  },
+  "Bal": {
+   "island": "Crystal Hollows",
+   "origin": "planner"
+  },
+  "Yog": {
+   "island": "Crystal Hollows",
+   "origin": "planner"
+  },
+  "Thyst": {
+   "island": "Crystal Hollows",
+   "origin": "planner"
+  },
+  "Scatha": {
+   "island": "Crystal Hollows",
+   "origin": "planner"
+  },
+  "Ghost": {
+   "island": "Dwarven Mines",
+   "origin": "planner",
+   "area": "The Mist"
+  },
+  "Treasure Hoarder": {
+   "island": "Dwarven Mines",
+   "origin": "planner"
+  },
+  "Star Sentry": {
+   "island": "Dwarven Mines",
+   "origin": "planner"
+  },
+  "Glacite Walker": {
+   "island": "Dwarven Mines",
+   "origin": "planner",
+   "area": "Great Ice Wall"
+  },
+  "Zealot": {
+   "island": "The End",
+   "origin": "planner"
+  },
+  "Zealot Bruiser": {
+   "island": "The End",
+   "origin": "planner"
+  },
+  "Special Zealot": {
+   "island": "The End",
+   "origin": "planner"
+  },
+  "Obsidian Defender": {
+   "island": "The End",
+   "origin": "planner"
+  },
+  "Seer": {
+   "island": "The End",
+   "origin": "assumed"
+  },
+  "Arachne": {
+   "island": "Spider's Den",
+   "origin": "planner"
+  },
+  "Voracious Spider": {
+   "island": "Spider's Den",
+   "origin": "planner"
+  },
+  "Mimic": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "group": "dungeon"
+  },
+  "Super Tank Zombie": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "dungeon"
+  },
+  "Crypt Tank Zombie": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "dungeon"
+  },
+  "Zombie Knight": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "group": "dungeon"
+  },
+  "Zombie Soldier": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "group": "dungeon"
+  },
+  "Zombie Commander": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "group": "dungeon"
+  },
+  "Zombie Lord": {
+   "island": "Catacombs",
+   "origin": "planner",
+   "group": "dungeon"
+  },
+  "Beetle": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Cricket": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Earthworm": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Fly": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Locust": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Mite": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Mosquito": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Moth": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Rat": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Slug": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Field Mouse": {
+   "island": "Garden",
+   "origin": "planner"
+  },
+  "Golden Ghoul": {
+   "island": "Hub",
+   "origin": "assumed"
+  },
+  "Minos Hunter": {
+   "island": "Hub",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "diana",
+   "condition": "only while Diana is mayor"
+  },
+  "Harpy": {
+   "island": "Hub",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "diana",
+   "condition": "only while Diana is mayor"
+  },
+  "Sphinx": {
+   "island": "Hub",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "diana",
+   "condition": "only while Diana is mayor"
+  },
+  "Minotaur": {
+   "island": "Hub",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "diana",
+   "condition": "only while Diana is mayor"
+  },
+  "Cretan Bull": {
+   "island": "Hub",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "diana",
+   "condition": "only while Diana is mayor"
+  },
+  "King Minos": {
+   "island": "Hub",
+   "origin": "planner",
+   "match": "suffix",
+   "group": "diana",
+   "condition": "only while Diana is mayor"
+  },
+  "Phanpyre": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Phanflare": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Cod": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Murkwater Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Attribute_Shards"
+  },
+  "Salmon": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Murkwater Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Attribute_Shards"
+  },
+  "Verdant": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Verdant"
+  },
+  "Howling Spirit": {
+   "island": "The Park",
+   "origin": "wiki fact",
+   "area": "Howling Cave",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Howling_Spirit"
+  },
+  "Pack Spirit": {
+   "island": "The Park",
+   "origin": "wiki fact",
+   "area": "Howling Cave",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Howling_Spirit"
+  },
+  "Soul of the Alpha": {
+   "island": "The Park",
+   "origin": "wiki fact",
+   "area": "Howling Cave",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Howling_Spirit"
+  },
+  "Dumpster Diver": {
+   "island": "Backwater Bayou",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Backwater_Bayou"
+  },
+  "Alligator": {
+   "island": "Backwater Bayou",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Backwater_Bayou"
+  },
+  "Titanoboa": {
+   "island": "Backwater Bayou",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Backwater_Bayou"
+  },
+  "Lapis Zombie": {
+   "island": "Deep Caverns",
+   "origin": "wiki fact",
+   "area": "Lapis Quarry",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Lapis_Zombie"
+  },
+  "Miner Zombie": {
+   "island": "Deep Caverns",
+   "origin": "wiki fact",
+   "area": "Diamond Reserve",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Miner_Zombie"
+  },
+  "Chill": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Wyrmgrove Tomb",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Chillshot": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Wyrmgrove Tomb",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Chillblade": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Wyrmgrove Tomb",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Bogged": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Birries": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Tadgang": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Coralot": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Murkwater Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Lotusfish": {
+   "island": "Lotus Atoll",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Lotus_Atoll"
+  },
+  "Lotum": {
+   "island": "Lotus Atoll",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Lotus_Atoll"
+  },
+  "Seashine": {
+   "island": "Lotus Atoll",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Lotus_Atoll"
+  },
+  "Flipflopper": {
+   "island": "Lotus Atoll",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Lotus_Atoll"
+  },
+  "Inkling": {
+   "island": "Anywhere",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Ant": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Ant's Cave",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Queen Ant": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Ant's Cave",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Haggard": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Shallows",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Brineling": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Shallows",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Sprawl": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Shallows",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Torrid": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Silkbreeze": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Giant Isopod": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Timil": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Path",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Blue Jay": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Bunbun": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Beeheemoth": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Mountain Goat": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Path",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Grizzly Bear": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Pangolin": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Pangolin Hideaway",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Pangolin"
+  },
+  "Goldolot": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Torrhus Springs",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Water Snake": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Sepialot": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Torrhus Springs",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Solar": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Spring Shallows",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Dustybit": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Torrhus Springs",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Ember": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Hotspot Haven",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Cheeky Tiki": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Sneaky Tiki": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Shrieky Tiki": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Hideonsun": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Abyssal Miner": {
+   "island": "Crystal Hollows",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Stoneworm": {
+   "island": "Crystal Hollows",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Stoneworm"
+  },
+  "Water Hydra": {
+   "island": "Anywhere",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures",
+   "group": "fishing"
+  },
+  "Sea Witch": {
+   "island": "Anywhere",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures",
+   "group": "fishing"
+  },
+  "Carrot King": {
+   "island": "Anywhere",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures",
+   "group": "fishing"
+  },
+  "Wiki Tiki": {
+   "island": "Anywhere",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Wiki_Tiki"
+  },
+  "The Loch Emperor": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Nessie": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Wetwing": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Ent": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Strider Surfer": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Stride-Ember Fissure",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Strider"
+  },
+  "Strider": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Stride-Ember Fissure",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Strider"
+  },
+  "Drowned": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Drowned Reliquary",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Seacurse": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Drowned Reliquary",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Hydrospear": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Drowned Reliquary",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Tidetot": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Drowned Reliquary",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Shellwise": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Murkwater Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Joydive": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Murkwater Depths",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Lumisquid": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Squid Cave",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Spike": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Kelpwoven Tunnels",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Atom": {
+   "island": "Crimson Isle",
+   "origin": "wiki fact",
+   "area": "Mystic Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Exe"
+  },
+  "Dive Ghast": {
+   "island": "Crimson Isle",
+   "origin": "wiki fact",
+   "area": "The Wasteland",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Dive_Ghast"
+  },
+  "Hellwisp": {
+   "island": "Crimson Isle",
+   "origin": "wiki fact",
+   "area": "Magma Chamber",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Hellwisp"
+  },
+  "Wither Spectre": {
+   "island": "Crimson Isle",
+   "origin": "wiki fact",
+   "area": "Stronghold",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Wither_Spectre"
+  },
+  "Matcho": {
+   "island": "Crimson Isle",
+   "origin": "wiki fact",
+   "area": "Blazing Volcano",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Matcho"
+  },
+  "Littlefoot": {
+   "island": "Mineshaft",
+   "origin": "wiki fact",
+   "area": "Littlefoot's Den",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Littlefoot"
+  },
+  "Prince Bernhard": {
+   "island": "Catacombs",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Prince"
+  },
+  "Skeletor": {
+   "island": "Catacombs",
+   "origin": "wiki fact",
+   "area": "Floors III-VII",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Skeletor",
+   "group": "dungeon"
+  },
+  "Firefly": {
+   "island": "Garden",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Firefly"
+  },
+  "Dragonfly": {
+   "island": "Garden",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Firefly"
+  },
+  "Praying Mantis": {
+   "island": "Garden",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Praying_Mantis"
+  },
+  "Timestalk Clone": {
+   "island": "Garden",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Timestalk_Clone"
+  },
+  "Zombuddy": {
+   "island": "Garden",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Zombuddy"
+  },
+  "Rain Slime": {
+   "island": "Spider's Den",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Rain_Slime"
+  },
+  "Toxic Rain Slime": {
+   "island": "Spider's Den",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Rain_Slime"
+  },
+  "Revenant Sycophant": {
+   "island": "Hub",
+   "origin": "assumed",
+   "group": "slayer",
+   "_why": "erscheint bei Revenant-Quests"
+  },
+  "Primordial Broodfather": {
+   "island": "Spider's Den",
+   "origin": "planner",
+   "group": "slayer"
+  },
+  "Gemzie": {
+   "island": "Critter Safari",
+   "origin": "wiki fact",
+   "area": "Cavern Biome",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Critter_Safari"
+  },
+  "Scrappy": {
+   "island": "Critter Safari",
+   "origin": "wiki fact",
+   "area": "Cavern Biome",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Critter_Safari"
+  },
+  "Rockmite": {
+   "island": "Critter Safari",
+   "origin": "wiki fact",
+   "area": "Cavern Biome",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Critter_Safari"
+  },
+  "Doomspiral": {
+   "island": "Critter Safari",
+   "origin": "wiki fact",
+   "area": "Haunted Biome",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Critter_Safari"
+  },
+  "Prince": {
+   "island": "Catacombs",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Prince",
+   "match": "prefix",
+   "group": "dungeon"
+  },
+  "Stridersurfer": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Stride-Ember Fissure",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Strider"
+  },
+  "Loch Emperor": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Moonglade Marsh",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures"
+  },
+  "Sycophant": {
+   "island": "Hub",
+   "origin": "assumed",
+   "group": "slayer",
+   "_why": "erscheint bei Revenant-Quests"
+  },
+  "Revenant Horror": {
+   "island": "Hub",
+   "origin": "planner",
+   "group": "slayer"
+  },
+  "Tier IV/V Slayer Bosses": {
+   "island": "Anywhere",
+   "origin": "planner",
+   "group": "slayer",
+   "match": "prefix",
+   "split": [
+    {
+     "mob": "Revenant Horror",
+     "island": "Hub"
+    },
+    {
+     "mob": "Tarantula Broodfather",
+     "island": "Spider's Den"
+    },
+    {
+     "mob": "Sven Packmaster",
+     "island": "The Park"
+    },
+    {
+     "mob": "Voidgloom Seraph",
+     "island": "The End"
+    },
+    {
+     "mob": "Inferno Demonlord",
+     "island": "Crimson Isle"
+    }
+   ],
+   "_why": "\"except Riftstalker Bloodfiend\": The Rift entfällt"
+  },
+  "Lunar Moth": {
+   "island": "Garden",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Lunar_Moth"
+  },
+  "XYZ": {
+   "island": "Crimson Isle",
+   "origin": "assumed",
+   "area": "Mystic Marsh",
+   "_why": "Planer: dort leben Exe, Wai und Zee"
+  }
+ },
+ "npcs": {
+  "Agatha": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "Murkwater Loch",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Kiara": {
+   "island": "Galatea",
+   "origin": "wiki fact",
+   "area": "North Reaches",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Miria": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "area": "Miria's Hut",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Torrhus_Canyon"
+  },
+  "Sanger": {
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Galatea"
+  },
+  "Brynmor": {
+   "island": "Dwarven Mines",
+   "origin": "wiki fact",
+   "area": "Dwarven Tavern",
+   "url": "https://hypixelskyblock.minecraft.wiki/w/Brynmor"
+  },
+  "Bits": {
+   "island": "Anywhere",
+   "origin": "planner"
+  },
+  "Chocolate": {
+   "island": "Anywhere",
+   "origin": "planner"
+  }
+ },
+ "trees": {
+  "Fig": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Mangrove": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Fig and Mangrove": {
+   "island": "Galatea",
+   "origin": "planner"
+  },
+  "Helix": {
+   "island": "Torrhus Canyon",
+   "origin": "planner"
+  }
+ },
+ "lines": [
+  {
+   "match": "^Unlocked from .* Collection",
+   "island": "Anywhere",
+   "origin": "planner",
+   "_why": "Crafting/Freischaltung ohne festen Ort"
+  },
+  {
+   "match": "^Crafted using ",
+   "island": "Anywhere",
+   "origin": "planner"
+  },
+  {
+   "match": "Found in Honeyhives",
+   "island": "Torrhus Canyon",
+   "origin": "wiki fact"
+  },
+  {
+   "match": "Critter Safari",
+   "island": "Critter Safari",
+   "origin": "game line"
+  },
+  {
+   "match": "Moonglade Beacon",
+   "island": "Galatea",
+   "origin": "game line"
+  },
+  {
+   "match": "Crop Analyzer",
+   "island": "Garden",
+   "origin": "assumed"
+  },
+  {
+   "match": "Star Bait",
+   "island": "Anywhere",
+   "origin": "assumed"
+  },
+  {
+   "match": "Atominizer",
+   "island": "Anywhere",
+   "origin": "assumed"
+  }
+ ],
+ "regions": {
+  "Torrhus Canyon": {
+   "parent": "Galatea",
+   "match": [
+    "torrhus"
+   ]
+  },
+  "Critter Safari": {
+   "parent": "Galatea",
+   "match": [
+    "safari"
+   ]
+  },
+  "Galatea": {
+   "match": [
+    "galatea"
+   ]
+  },
+  "Backwater Bayou": {
+   "match": [
+    "bayou"
+   ]
+  },
+  "Lotus Atoll": {
+   "match": [
+    "lotus atoll"
+   ]
+  },
+  "Hub": {
+   "match": [
+    "hub"
+   ]
+  },
+  "Private Island": {
+   "match": [
+    "private island"
+   ]
+  },
+  "Garden": {
+   "match": [
+    "garden"
+   ]
+  },
+  "Gold Mine": {
+   "match": [
+    "gold mine"
+   ]
+  },
+  "Deep Caverns": {
+   "match": [
+    "deep caverns"
+   ]
+  },
+  "Dwarven Mines": {
+   "match": [
+    "dwarven mines"
+   ]
+  },
+  "Crystal Hollows": {
+   "match": [
+    "crystal hollows"
+   ]
+  },
+  "Mineshaft": {
+   "match": [
+    "mineshaft"
+   ]
+  },
+  "Spider's Den": {
+   "match": [
+    "spider's den",
+    "spiders den"
+   ]
+  },
+  "The End": {
+   "match": [
+    "the end"
+   ]
+  },
+  "Crimson Isle": {
+   "match": [
+    "crimson"
+   ]
+  },
+  "Dungeon Hub": {
+   "match": [
+    "dungeon hub"
+   ]
+  },
+  "Catacombs": {
+   "match": [
+    "catacombs"
+   ]
+  },
+  "Kuudra": {
+   "match": [
+    "kuudra"
+   ]
+  },
+  "Jerry's Workshop": {
+   "match": [
+    "jerry"
+   ]
+  },
+  "The Park": {
+   "match": [
+    "the park"
+   ]
+  },
+  "The Rift": {
+   "match": [
+    "rift"
+   ]
+  }
+ }
+}

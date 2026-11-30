@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "skyattribute",
+	"version": "${version}",
+	"name": "SkyAttribute",
+	"description": "Attribute-shard companion for Hypixel SkyBlock (Ironman friendly): shard lexicon, goal planner without the Bazaar, guide to the mobs you need, HUD, fusion helper and an assistant. Shows and calculates only.",
+	"authors": ["SkyAttribute"],
+	"license": "MIT",
+	"icon": "assets/skyattribute/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.skyattribute.SkyAttribute"],
+		"skyglass": ["dev.skyattribute.compat.SkyGlassBridge"],
+		"modmenu": ["dev.skyattribute.compat.ModMenuEntry"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	},
+	"mixins": [
+		"skyattribute.mixins.json"
+	]
+}

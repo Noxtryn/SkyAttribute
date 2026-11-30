@@ -1,0 +1,170 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = project.name
+}
+
+loom {
+	mods {
+		"skyattribute" {
+			sourceSet sourceSets.main
+		}
+	}
+	runs {
+		// Eigener Testlauf (Offline-Konto, eigener Ordner run/): Selbsttest abfahren, Bericht schreiben, Spiel beenden
+		autotest {
+			inherit client
+			name "Autotest"
+			vmArg "-Dskyattribute.autotest=true"
+			programArgs "--username", "SkyAttrTest", "--width", "1600", "--height", "900"
+			runDir "run"
+		}
+		// Dauerlauf: 30 Minuten HUD und Führung in der Testwelt, Speicher und Frame-Zeit (gradlew runSoak [-PsoakMinutes=30])
+		soak {
+			inherit autotest
+			name "Soak"
+			// inherit übernimmt die Start-Eigenschaften nicht: ohne autotest=true öffnet der Client keine Welt
+			vmArg "-Dskyattribute.autotest=true"
+			vmArg "-Dskyattribute.soak=" + (project.findProperty("soakMinutes") ?: "30")
+		}
+	}
+}
+
+// Jeder Testlauf beginnt mit einer frischen Testwelt (eine vorhandene blieb beim Öffnen hängen, Lauf 4)
+tasks.matching { it.name == "runAutotest" || it.name == "runSoak" }.configureEach {
+	doFirst {
+		delete file("run/saves/skyattribute-test")
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Mod Menu nur zum Bauen (Knopf bei SkyAttribute öffnet das Dashboard): nicht in der Jar, die Mod läuft ohne Mod Menu.
+	// libs/modmenu-20.0.3.jar von maven.terraformersmc.com (MIT), SHA-1 9fc381627b471c18d67156e846228f51ff2ea5b4; Freigabe des Nutzers.
+	compileOnly files("libs/modmenu-20.0.3.jar")
+
+	// Tests der Shard-Daten (Paket dev.skyattribute.data, ohne Minecraft)
+	testImplementation "org.junit.jupiter:junit-jupiter:5.12.2"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.12.2"
+}
+
+// Modell-Vergleich (Phase 9): nur auf Anfrage, braucht ein laufendes Ollama. gradlew modelBench -Pmodels=a,b,c
+tasks.register("modelBench", JavaExec) {
+	group = "verification"
+	description = "Compares local language models for the assistant (needs Ollama)"
+	dependsOn "testClasses"
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "dev.skyattribute.assistant.ModelBench"
+	args((project.findProperty("models") ?: "qwen3.5:4b").toString().split(","))
+	workingDir = projectDir
+	// -PbenchPrompt=<datei>: Anleitung für Schritt 1 aus einer Datei statt aus dem Quelltext (zum Messen von Kürzungen)
+	systemProperty "bench.prompt", (project.findProperty("benchPrompt") ?: "").toString()
+}
+
+// Echte Ollama-Antworten als Test-Daten aufnehmen (nur von Hand, braucht ein laufendes Ollama)
+tasks.register("recordFixtures", JavaExec) {
+	group = "verification"
+	dependsOn "testClasses"
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "dev.skyattribute.assistant.RecordFixtures"
+	args((project.findProperty("model") ?: "qwen3.5:4b").toString())
+	workingDir = projectDir
+}
+
+// Adresse der SkyAttribute Cloud: nur beim Bauen (gradlew build -PcloudUrl=https://…), nie in einer Datei des Projekts.
+// Leer = kein Cloud-Weg. Landet als assets/skyattribute/cloud.properties in der Jar (erzeugt unter build/generated/cloud).
+def cloudUrl = (project.findProperty("cloudUrl") ?: "").toString().trim()
+def generateCloudConfig = tasks.register("generateCloudConfig") {
+	def out = layout.buildDirectory.dir("generated/cloud")
+	def value = cloudUrl
+	inputs.property "cloudUrl", value
+	outputs.dir out
+	doLast {
+		def f = out.get().file("assets/skyattribute/cloud.properties").asFile
+		f.parentFile.mkdirs()
+		f.text = "# set at build time: gradlew build -PcloudUrl=https://...  (empty = no cloud)\nurl=" + value + "\n"
+	}
+}
+sourceSets.main.resources.srcDir(generateCloudConfig)
+
+// Prüft einen ausgerollten Dienst von außen: gradlew cloudCheck -PcloudUrl=https://… [-PcloudLimits=true]
+// Status, zehn Testsätze (deutsch/englisch), Trefferquote, Zeit je Antwort, Zählen. Die Kosten stehen vor dem Lauf in der Ausgabe.
+// Den Grenz-Test (fragt bis zur Grenze je Installation: beim Standard 20 noch zehn Fragen, dann eine, die abgelehnt werden muss) gibt es
+// nur mit -PcloudLimits=true.
+tasks.register("cloudCheck", JavaExec) {
+	group = "verification"
+	description = "Checks a deployed SkyAttribute Cloud from outside (status, ten sentences, limits)"
+	dependsOn "testClasses"
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "dev.skyattribute.assistant.CloudCheck"
+	args(cloudUrl, (project.findProperty("cloudLimits") ?: "false").toString(), project.version.toString())
+	workingDir = projectDir
+}
+
+// Messung am echten Dienst, nur für den Besitzer: gradlew cloudBench [-PbenchLimit=N]
+// Die 147 Sätze von modelBench, einzeln, durch denselben Weg wie die Frage eines Spielers; zählt nicht zu den Tagesgrenzen.
+// Braucht Adresse und Admin-Schlüssel aus ~/.skyattribute-cloud/admin.json (node tools/admin.mjs setup). Kosten etwa 0,05 $.
+tasks.register("cloudBench", JavaExec) {
+	group = "verification"
+	description = "Measures the deployed SkyAttribute Cloud with the 147 modelBench sentences (needs the admin key from node tools/admin.mjs setup)"
+	dependsOn "testClasses"
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "dev.skyattribute.assistant.CloudBench"
+	args((project.findProperty("benchLimit") ?: "").toString())
+	workingDir = projectDir
+}
+
+// Anleitung und Schema der Mod für den Cloud-Dienst (../SkyGlass-Cloud/src/prompt.json; der Dienst hat seit 30.11.2026 einen eigenen Ordner)
+tasks.register("cloudPrompt", JavaExec) {
+	group = "build"
+	description = "Writes the step-1 prompt and JSON schema for the SkyAttribute Cloud relay"
+	dependsOn "testClasses"
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "dev.skyattribute.assistant.CloudPrompt"
+	workingDir = projectDir
+	systemProperty "skyattribute.promptOut", (project.findProperty("promptOut") ?: "").toString()
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events "failed"
+		showStandardStreams = true
+		exceptionFormat "full"
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+	// Datenschutz-Hinweis (deutsch/englisch): die Einwilligungs-Karte zeigt ihn im Spiel
+	from(rootProject.file("PRIVACY.md")) {
+		into "assets/skyattribute"
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}

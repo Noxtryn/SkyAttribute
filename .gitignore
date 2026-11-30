@@ -1,0 +1,20 @@
+.gradle/
+build/
+out/
+bin/
+run/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/settings.local.json
+CLAUDE.local.md
+
+# game logs and raw downloads of the MIT data repos (the tools turn them into the bundled tables; SOURCES.md says where they come from)
+logs/
+data-src/*/
