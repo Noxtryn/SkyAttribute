@@ -39,10 +39,74 @@ tasks.matching { it.name == "runAutotest" || it.name == "runSoak" }.configureEac
 	}
 }
 
+// The Minecraft version this jar is for: -Pmc=26.3 (default 26.2). The sources in src/main are the 26.2 ones; for another version the
+// build makes its own from them (the same marks as in SkyGlass, see its docs/WORKFLOW.md "Zwei Minecraft-Versionen"):
+//   line ending with "// #mc26.2"   only in that version        "//#mc26.3 <code>"            that code, only in that version
+//   "// #mc26.2" ... "// #end"      a block only in that one    "/* #mc26.3" ... "#end */"    a block only in that one
+def targets = [
+		"26.2": [api: "0.161.0+26.2", range: "~26.2"],
+		"26.3": [api: "0.168.0+26.3", range: "~26.3"]]
+def mc = (project.findProperty("mc") ?: "26.2").toString().trim()
+if (!targets.containsKey(mc)) throw new GradleException("-Pmc=${mc}: one of ${targets.keySet()}")
+def mcTarget = targets[mc]
+def mcTag = mc == "26.2" ? "" : "+mc${mc}"
+if (mc != "26.2") {
+	def editionSources = tasks.register("editionSources") {
+		def out = layout.buildDirectory.dir("edition/java")
+		def common = file("src/main/java")
+		def version = mc
+		inputs.dir(common)
+		inputs.property "mc", version
+		outputs.dir(out)
+		doLast {
+			def dest = out.get().asFile
+			dest.deleteDir()
+			common.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+				def to = new File(dest, common.toPath().relativize(f.toPath()).toString())
+				to.parentFile.mkdirs()
+				def kept = []
+				def stack = []
+				def comment = false
+				f.readLines("UTF-8").each { line ->
+					def t = line.trim()
+					def keeping = stack.every { it }
+					def block = (t =~ /^\/\/ #mc([0-9.]+)$/)
+					def open = (t =~ /^\/\* #mc([0-9.]+)$/)
+					def one = (line =~ /^(\s*)\/\/#mc([0-9.]+) (.*)$/)
+					def tail = (line =~ /^(.*?)\s*\/\/ #mc([0-9.]+)$/)
+					if (block.matches()) stack << (block.group(1) == version)
+					else if (t == "// #end") {
+						if (stack.isEmpty()) throw new GradleException("${f}: // #end without a start")
+						stack.removeLast()
+					} else if (open.matches()) {
+						if (comment) throw new GradleException("${f}: /* #mc inside /* #mc")
+						comment = true
+						stack << (open.group(1) == version)
+					} else if (t == "#end */") {
+						if (!comment) throw new GradleException("${f}: #end */ without /* #mc")
+						comment = false
+						stack.removeLast()
+					} else if (!keeping) {
+						// left out
+					} else if (one.matches()) {
+						if (one.group(2) == version) kept << one.group(1) + one.group(3)
+					} else if (tail.matches()) {
+						if (tail.group(2) == version) kept << tail.group(1)
+					} else kept << line
+				}
+				if (!stack.isEmpty()) throw new GradleException("${f}: a block is not closed")
+				to.setText(kept.join("\n") + "\n", "UTF-8")
+			}
+		}
+	}
+	sourceSets.main.java.setSrcDirs([editionSources])
+}
+tasks.withType(Jar).configureEach { archiveVersion = project.version + mcTag }
+
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	minecraft "com.mojang:minecraft:${mc}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${mcTarget.api}"
 
 	// Mod Menu nur zum Bauen (Knopf bei SkyAttribute öffnet das Dashboard): nicht in der Jar, die Mod läuft ohne Mod Menu.
 	// libs/modmenu-20.0.3.jar von maven.terraformersmc.com (MIT), SHA-1 9fc381627b471c18d67156e846228f51ff2ea5b4; Freigabe des Nutzers.
@@ -142,8 +206,9 @@ test {
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	inputs.property "minecraftRange", mcTarget.range
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "minecraft": mcTarget.range
 	}
 	// Datenschutz-Hinweis (deutsch/englisch): die Einwilligungs-Karte zeigt ihn im Spiel
 	from(rootProject.file("PRIVACY.md")) {

@@ -152,7 +152,8 @@ public final class ShardPage extends Page {
 		if (shard == null || shard.wikiUrl() == null) return;
 		Minecraft mc = Minecraft.getInstance();
 		// Minecrafts eigene Rückfrage zum Öffnen von Links; danach zurück ins Dashboard
-		ConfirmLinkScreen.confirmLinkNow(mc.gui.screen(), shard.wikiUrl(), true);
+		ConfirmLinkScreen.confirmLinkNow(mc.gui.screen(), shard.wikiUrl(), true); // #mc26.2
+		//#mc26.3 ConfirmLinkScreen.confirmLinkNow(mc.gui.screen(), java.net.URI.create(shard.wikiUrl()), true);
 	}
 
 	private void updateStar() {

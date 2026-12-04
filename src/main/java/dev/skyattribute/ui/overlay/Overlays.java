@@ -9,7 +9,7 @@ import dev.skyattribute.ui.Ui;
 import dev.skyattribute.ui.widget.Ctx;
 import dev.skyattribute.ui.widget.Widget;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -118,12 +118,12 @@ public final class Overlays {
 	public boolean key(Ctx x, KeyEvent e) {
 		Overlay t = top();
 		if (t == null) return false;
-		if (e.key() == GLFW.GLFW_KEY_ESCAPE) {
+		if (e.key() == InputConstants.KEY_ESCAPE) {
 			if (t.modal()) x.focus(null); // Textfeld im Dialog verliert den Fokus mit dem Dialog
 			close(t);
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_ENTER || e.key() == GLFW.GLFW_KEY_KP_ENTER) {
+		if (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER) {
 			t.confirmKey(x);
 			return true;
 		}

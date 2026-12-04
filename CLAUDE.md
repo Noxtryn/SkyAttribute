@@ -45,6 +45,12 @@ Shard-Allrounder für Hypixel SkyBlock, vor allem für Ironman. Shards = Attribu
 ## Technik
 
 - Minecraft **26.2**, Fabric, reine Client-Mod, **Java 25**. Mod-ID `skyattribute`, Paket `dev.skyattribute`, Lizenz MIT.
+- **Seit 4.12.2026 auch Minecraft 26.3** (Wunsch des Nutzers): `gradlew build -Pmc=26.3` baut `skyattribute-<version>+mc26.3.jar`
+  aus denselben Quellen. `src/main` ist die 26.2-Fassung; was in 26.3 anders ist, steht mit Marken im Code (`// #mc26.2` am
+  Zeilenende, `//#mc26.3 <code>`, Blöcke - erklärt in `build.gradle`) und möglichst nur in `util/Mc` (Maustasten über
+  `Mc.button(e)` - nie `e.button()` direkt; Links über `Mc.openUri`; Tasten mit `InputConstants.KEY_…`, kein GLFW mehr).
+  Die Mixins sind mit SkyGlass' `tools/dev/mixin_audit.py --dir …` gegen 26.3 geprüft. **26.3 wurde nie gestartet** - der
+  Selbsttest (`runAutotest`) läuft bisher nur für 26.2.
 - Fabric Loader 0.20.1, Fabric API 0.161.0+26.2, Loom 1.19-SNAPSHOT (Plugin `net.fabricmc.fabric-loom`), Gradle 9.8.2 (Wrapper).
 - 26.2 ist **nicht obfuskiert**: keine `mappings`-Zeile, `implementation` statt `modImplementation`, Mojang-Namen,
   kein remapJar. Alte Anleitungen (Yarn, `DrawContext`) stimmen nicht.

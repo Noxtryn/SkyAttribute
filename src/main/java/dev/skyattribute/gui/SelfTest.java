@@ -915,7 +915,7 @@ public final class SelfTest {
 		int out = 1;
 		for (var o : dev.skyattribute.fusion.FusionCalculator.combine(d, a, b)) if (o.result().equals(r)) out = o.amount();
 		final int per = out;
-		var space = new net.minecraft.client.input.KeyEvent(org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE, 0, 0);
+		var space = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE, 0, 0);
 		int[] clicks = new int[1];
 		int[] stockA = new int[1], stockR = new int[1];
 		boolean[] held = new boolean[1], shiftOk = new boolean[1];

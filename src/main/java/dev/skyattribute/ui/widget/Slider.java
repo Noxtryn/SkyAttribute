@@ -4,7 +4,7 @@ import dev.skyattribute.ui.Argb;
 import dev.skyattribute.ui.Palette;
 import dev.skyattribute.ui.Ui;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.DoubleConsumer;
 
@@ -68,11 +68,11 @@ public class Slider extends Widget {
 	@Override
 	public boolean key(Ctx x, KeyEvent e) {
 		double st = step > 0 ? step : (max - min) / 20;
-		if (e.key() == GLFW.GLFW_KEY_LEFT || e.key() == GLFW.GLFW_KEY_DOWN) {
+		if (e.key() == InputConstants.KEY_LEFT || e.key() == InputConstants.KEY_DOWN) {
 			set(value - st);
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_RIGHT || e.key() == GLFW.GLFW_KEY_UP) {
+		if (e.key() == InputConstants.KEY_RIGHT || e.key() == InputConstants.KEY_UP) {
 			set(value + st);
 			return true;
 		}

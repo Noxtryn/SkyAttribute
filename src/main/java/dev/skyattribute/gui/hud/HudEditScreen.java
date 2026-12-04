@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Bearbeiten-Modus: die HUD-Karte direkt im Spiel-Bild verschieben (ziehen). Beim Loslassen wird die Position als Anker
@@ -107,7 +107,7 @@ public final class HudEditScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
-		if (e.button() != 0) return false;
+		if (dev.skyattribute.util.Mc.button(e) != 0) return false;
 		int s = unit();
 		int sw = minecraft.getWindow().getWidth() / s, sh = minecraft.getWindow().getHeight() / s;
 		int[] p = HudPlacement.position(HudRenderer.placement(), sw, sh, card.width(), card.height());
@@ -143,11 +143,11 @@ public final class HudEditScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		if (e.key() == GLFW.GLFW_KEY_R) {
+		if (e.key() == InputConstants.KEY_R) {
 			save(new HudPlacement.Placement(Settings.ANCHOR_START, Settings.ANCHOR_CENTER, 0.008, 0));
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_ENTER || e.key() == GLFW.GLFW_KEY_KP_ENTER) {
+		if (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER) {
 			onClose();
 			return true;
 		}

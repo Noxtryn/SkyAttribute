@@ -17,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin implements MixinMarker {
 	@Inject(method = "render", at = @At("HEAD"))
-	private void skyattribute$guide(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
+	// without the method's own arguments: 26.3 took them away (render() has none there), and the guide needs none
+	private void skyattribute$guide(CallbackInfo ci) {
 		GuideRender.emit();
 	}
 }

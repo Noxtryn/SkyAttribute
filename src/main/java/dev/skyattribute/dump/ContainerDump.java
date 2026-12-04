@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ResolvableProfile;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ public final class ContainerDump {
 
 	private static boolean onKey(Screen screen, KeyEvent key) {
 		// Strg+Shift+A (nicht D: das benutzt SkyGlass in derselben Instanz)
-		if (key.key() != GLFW.GLFW_KEY_A || !key.hasControlDown() || !key.hasShiftDown()) {
+		if (key.key() != InputConstants.KEY_A || !key.hasControlDown() || !key.hasShiftDown()) {
 			return true;
 		}
 		Minecraft mc = Minecraft.getInstance();
@@ -128,10 +128,13 @@ public final class ContainerDump {
 		DataComponentPatch patch = stack.getComponentsPatch();
 		if (!patch.isEmpty()) {
 			List<String> keys = new ArrayList<>();
+			// #mc26.2
 			for (Map.Entry<DataComponentType<?>, Optional<?>> e : patch.entrySet()) {
 				var id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(e.getKey());
 				keys.add((e.getValue().isPresent() ? "" : "!") + id);
 			}
+			// #end
+			//#mc26.3 keys.add(patch.toString()); // 26.3 no longer lists a patch's entries: its own text names them
 			out.line(in + "components: " + String.join(", ", keys));
 		}
 	}

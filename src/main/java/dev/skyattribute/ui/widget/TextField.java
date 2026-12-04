@@ -13,7 +13,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.Consumer;
 
@@ -176,12 +176,12 @@ public class TextField extends Widget {
 	@Override
 	public boolean key(Ctx x, KeyEvent e) {
 		if (!enabled) return false;
-		if (e.key() == GLFW.GLFW_KEY_ENTER || e.key() == GLFW.GLFW_KEY_KP_ENTER) {
+		if (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER) {
 			if (onSubmit != null) onSubmit.accept(box.getValue());
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_ESCAPE) return false;
-		if (e.key() == GLFW.GLFW_KEY_UP && onUp != null) {
+		if (e.key() == InputConstants.KEY_ESCAPE) return false;
+		if (e.key() == InputConstants.KEY_UP && onUp != null) {
 			onUp.run();
 			box.moveCursorToEnd(false);
 			return true;
