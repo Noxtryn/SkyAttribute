@@ -348,3 +348,11 @@ Profil lesen (mit Nachbau-Menüs, klar als „[DEMO rebuild]“ markiert)
 - [ ] Besitzer: `node tools/admin.mjs probe` am echten Dienst nennt Groqs Grenzen (30 RPM, 1.000 RPD, 8K TPM, 200K TPD) und „Recommended daily
   limits: 20 / 40 / 500“
 - [ ] Mod mit echtem Dienst: nach 20 Fragen einer Installation antworten die Regeln („Daily limit reached, simple answer“)
+
+## rc.15 (5.12.2026, im SkyGlass-Workspace): „Wie bekomme ich diesen Shard“ und SkyGlass' Shard-Liste
+
+- [x] Unit-Tests: `HowGetTest` (die Frage der Shard-Liste findet den Shard; Stand mit „Für Level N fehlen …, bis Level 10 insgesamt …“;
+  „genug für Level …“ und „schon auf Level 10“; Fusionen mit Spalte „Jetzt“ aus dem Bestand zuerst; nie „kaufen“), alle Assistent-Tests grün
+- [ ] Hypixel: in SkyGlass' Liste neben der Hunting Box auf eine Zeile klicken → SkyAttribute öffnet auf der Seite des Shards und fragt
+  „Wie bekomme ich diesen Shard: …?“; die Antwort zeigt Stand, Fangorte, Fusionen (Jetzt) und den günstigsten Weg, ohne Bazaar/AH
+- [ ] Hypixel: Brücke „shard-needs“ – die Liste in SkyGlass zeigt nach dem Durchblättern der Box alle Seiten, auch nach einem Neustart

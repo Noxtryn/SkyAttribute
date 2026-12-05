@@ -80,6 +80,22 @@ public final class CloudClient implements LlmClient {
 	private final Listener listener;
 	private final HttpClient http;
 
+	/**
+	 * SkyGlass's sign-in (5.12.2026, through the bridge "token:"): a Minecraft account proved to the service. It goes along as
+	 * "Authorization: Bearer" - the questions then are no guest's, and the service's budget for guests does not stop them. Null: none.
+	 */
+	private static volatile String bearer;
+
+	/** SkyGlass hands over its sign-in (32 hex) or takes it back ("" / null). Anything else is ignored. */
+	public static void bearer(String token) {
+		bearer = token != null && token.matches("[0-9a-f]{32}") ? token : null;
+	}
+
+	private static HttpRequest.Builder signed(HttpRequest.Builder b) {
+		String t = bearer;
+		return t == null ? b : b.header("Authorization", "Bearer " + t);
+	}
+
 	public CloudClient(String url, String installId, String modVersion, Listener listener) {
 		String u = url.trim();
 		while (u.endsWith("/")) u = u.substring(0, u.length() - 1);
@@ -172,8 +188,8 @@ public final class CloudClient implements LlmClient {
 		long t0 = System.nanoTime();
 		long left = req.deadlineNanos() - t0;
 		if (left <= 0) throw new LlmException(LlmException.Kind.TIMEOUT, "no time left");
-		HttpRequest hr = HttpRequest.newBuilder(URI.create(url + "/v1/plan")).timeout(Duration.ofNanos(left))
-				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body(req), StandardCharsets.UTF_8)).build();
+		HttpRequest hr = signed(HttpRequest.newBuilder(URI.create(url + "/v1/plan")).timeout(Duration.ofNanos(left))
+				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body(req), StandardCharsets.UTF_8))).build();
 		CompletableFuture<HttpResponse<String>> f = http.sendAsync(hr, HttpResponse.BodyHandlers.ofString());
 		cancel.onCancel(() -> f.cancel(true));
 		HttpResponse<String> resp;
@@ -307,8 +323,8 @@ public final class CloudClient implements LlmClient {
 	 * No daily limit since 30.11.2026 (the owner's wish); errors as {@link LlmException} like {@link #chat}.
 	 */
 	public FreeAnswer freeChat(String question, String context, Cancel cancel) throws LlmException {
-		HttpRequest hr = HttpRequest.newBuilder(URI.create(url + "/v1/chat")).timeout(Duration.ofSeconds(FREE_TIMEOUT_SECONDS))
-				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(freeBody(question, context), StandardCharsets.UTF_8)).build();
+		HttpRequest hr = signed(HttpRequest.newBuilder(URI.create(url + "/v1/chat")).timeout(Duration.ofSeconds(FREE_TIMEOUT_SECONDS))
+				.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(freeBody(question, context), StandardCharsets.UTF_8))).build();
 		CompletableFuture<HttpResponse<String>> f = http.sendAsync(hr, HttpResponse.BodyHandlers.ofString());
 		cancel.onCancel(() -> f.cancel(true));
 		HttpResponse<String> resp;

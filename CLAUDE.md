@@ -205,6 +205,8 @@ Seiten mit Shard-Daten zeigen Lade-/Fehler-Zustand, solange `ShardDb.get()` null
 
 ## Aktueller Stand
 
+1.0.0-rc.15 (5.12.2026, im SkyGlass-Workspace, Wunsch des Besitzers): „Wie bekomme ich X?“ antwortet klüger (`LocalAssistant.howGet`, auch im Cloud-Weg, denn das Modell wählt dort nur das Werkzeug): Stand (Anzahl, Level, was bis zum nächsten Level und bis 10 fehlt, „genug – syphonen“), was der Bestand jetzt schon fusioniert (`recipes`, `fusionsNow`), Fangorte (höchstens 4), Fusionen mit Spalte „Jetzt“, günstigster Weg zur nächsten Stufe, „ohne Bazaar/AH/Handel“; der Online-Chat (`free`) bekommt „Answer as for an Ironman profile“. Brücke: eine Map {screen, ask, shard} öffnet das Dashboard auf der Shard-Seite und stellt die Frage; „shard-needs“ (`compat.ShardNeedsExport`) gibt jeden Shard mit Level, Anzahl, bis zum nächsten Level und bis 10 (für SkyGlass' Liste neben der Hunting Box). Tests `HowGetTest`; mit Cloud-Adresse für 26.2 und 26.3 gebaut und in SkyGlass' `libs/nested` gelegt. Selbsttest nicht gefahren (kein Minecraft gestartet). Dazu (Schutz gegen das Leersaugen der Credits): Brücke „token:<32 hex>“ = SkyGlass' Anmeldung, `CloudClient.bearer` schickt sie bei `/v1/plan` und `/v1/chat` als „Authorization: Bearer“ mit (kein Gast für das Gäste-Budget des Dienstes).
+
 1.0.0-rc.6 (30.11.2026, gebaut im SkyGlass-Workspace, Wunsch des Besitzers: neue Funktionen aus SkyForge auch hier): getipptes
 „ja/yes/mach das“ übernimmt die wartende Änderung, „nein/no/abbrechen“ verwirft sie (`Entry.dropped`, Text „Not applied.“), „rückgängig/
 undo“ macht die letzte rückgängig – `assistant.Confirm` (getestet, `ConfirmTest`), `AssistantPanel.confirm`, vier neue Texte. Mit

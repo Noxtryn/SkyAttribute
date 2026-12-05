@@ -216,7 +216,10 @@ public final class ModelAssistant implements Assistant {
 		if (!(client instanceof dev.skyattribute.assistant.llm.CloudClient cc)) return null;
 		try {
 			l.status(lang == Lang.DE ? "Suche im Internet…" : "Searching the web…");
-			dev.skyattribute.assistant.llm.CloudClient.FreeAnswer a = cc.freeChat(text, context(history, w, page) + " Asked in SkyAttribute (attribute shards).", cancel);
+			// 5.12.2026 (the owner: never assume buying): the online chat answers as for Ironman - its rule then leaves out Bazaar and AH
+			dev.skyattribute.assistant.llm.CloudClient.FreeAnswer a = cc.freeChat(text, context(history, w, page)
+					+ " Asked in SkyAttribute (attribute shards). Answer as for an Ironman profile (no Bazaar, no Auction House, no trading):"
+					+ " how to catch, fuse or earn it.", cancel);
 			Reply r = freeReply(a.text(), dev.skyattribute.assistant.llm.CloudClient.hosts(a.sources()), lang);
 			return r.with(Reply.Source.MODEL, null, 0, r.blocks());
 		} catch (LlmException e) {

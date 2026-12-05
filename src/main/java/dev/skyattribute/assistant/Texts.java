@@ -242,10 +242,25 @@ public final class Texts {
 		// --- Fragen
 		p("how.unreachable", "%s is not reachable with your playstyle.", "%s ist mit deinem Playstyle nicht erreichbar.");
 		p("how.missing", "Missing: %s.", "Es fehlt: %s.");
-		p("how.have", "You already have %s %s.", "Du hast schon %s %s.");
-		p("how.direct", "Collect %s directly:", "%s direkt sammeln:");
-		p("how.fusion", "%s × %s: collect %s shards and do %s fusions, about %s (estimate).",
-				"%s × %s: %s Shards sammeln und %s Fusionen, etwa %s (Schätzung).");
+		// 5.12.2026 (the owner: smarter, never assume buying, always say what you can do, show the fusion): where you stand first
+		p("how.status", "%s: you have %s, attribute level %s. Level %s needs %s more; level 10 needs %s more in all.",
+				"%s: Du hast %s, Attribut-Level %s. Für Level %s fehlen %s, bis Level 10 insgesamt %s.");
+		p("how.new", "You have no %s yet. One unlocks the attribute; level 10 takes %s.",
+				"%s hast du noch nicht. Einer schaltet das Attribut frei, für Level 10 brauchst du %s.");
+		p("how.ready", "%s: you have %s – enough for level %s. Syphon them in the Hunting Box.",
+				"%s: Du hast %s – genug für Level %s. Syphone sie in der Hunting Box.");
+		p("how.maxed", "%s is already at level 10 – you need no more.", "%s ist schon auf Level 10 – du brauchst keinen mehr.");
+		p("how.plain", "%s: you have %s.", "%s: Du hast %s.");
+		p("how.now", "Right now your stock fuses into %s: %s.", "Aus deinem Bestand geht jetzt schon %s: %s.");
+		p("how.catch", "Catch it yourself:", "Selbst fangen:");
+		p("how.recipes", "Fusions that make %s (your stock first, then the cheapest):", "Fusionen, die %s ergeben (dein Bestand zuerst, dann die günstigsten):");
+		p("how.noRecipe", "No fusion makes %s – only catching it does.", "Keine Fusion ergibt %s – nur selbst fangen.");
+		p("how.pathFusion", "Cheapest way to %s × %s: catch %s shards and do %s fusions.", "Günstigster Weg zu %s × %s: %s Shards fangen und %s Fusionen.");
+		p("how.pathDirect", "Cheapest way to %s × %s: catch them yourself.", "Günstigster Weg zu %s × %s: selbst fangen.");
+		p("how.pathStock", "Your stock already covers %s × %s.", "Dein Bestand reicht schon für %s × %s.");
+		p("how.ironman", "No Bazaar, no Auction House, no trading – it all works on Ironman.", "Ohne Bazaar, Auktionshaus und Handel – alles Ironman-tauglich.");
+		p("col.recipe", "Recipe", "Rezept");
+		p("col.gives", "Gives", "Ergibt");
 		p("src.onlyFusion", "Only by fusion.", "Nur durch Fusion.");
 		p("where.fusionOnly", "%s is not found anywhere – it only comes from fusion.", "%s findet man nirgends – es gibt ihn nur durch Fusion.");
 		p("where.title", "Where to find %s:", "Wo es %s gibt:");
@@ -386,8 +401,6 @@ public final class Texts {
 		alt("where.alsoFused", new String[] {"You can also fuse it."}, new String[] {"Fusionieren geht auch."});
 		alt("where.fusionOnly", new String[] {"You won't find %s anywhere – it only comes from fusion."},
 				new String[] {"%s gibt es nirgends zu finden – nur durch Fusion."});
-		alt("how.direct", new String[] {"You can collect %s directly:"}, new String[] {"%s sammelst du direkt:"});
-		alt("how.have", new String[] {"You have %s %s already."}, new String[] {"%s %s hast du schon."});
 		alt("how.missing", new String[] {"Still missing: %s."}, new String[] {"Noch fehlt: %s."});
 		alt("next.title", new String[] {"Up next:", "Here's what's next:"}, new String[] {"Als Nächstes:", "So geht's weiter:"});
 		alt("next.done", new String[] {"All done – your goals are reached."}, new String[] {"Alles erledigt – deine Ziele sind erreicht."});

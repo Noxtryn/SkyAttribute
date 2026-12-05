@@ -511,39 +511,143 @@ public final class LocalAssistant implements Assistant {
 
 	// ------------------------------------------------------------------ Fragen
 
+	/**
+	 * "How do I get X?" (5.12.2026, the owner: smarter - never assume buying, always say what you can do, show the fusion). In this order:
+	 * where you stand (count, level, what the next level and level 10 still need - or that you can syphon now), what your stock already
+	 * fuses into X, where to catch it, the fusions that make it (the ones your stock allows first, then the cheapest your playstyle
+	 * reaches) and the cheapest way to what the next level needs. Never the Bazaar or the Auction House. No time: the rates in the data
+	 * have no clear unit (docs/DATA.md).
+	 */
 	private static Reply howGet(World w, Nlu.Parsed p) {
 		Shard s = p.shard();
 		if (s == null) return needShard("HOW_GET");
-		int n = p.number() != null ? Math.max(1, p.number()) : 1;
+		ShardData d = w.data();
+		int have = Math.max(0, w.stock().count(s.id())), lv = Math.max(0, Math.min(10, w.stock().level(s.id())));
+		int toNext = lv < 10 ? Math.max(0, Planner.shardsBetween(d, s.rarity(), lv, lv + 1) - have) : 0;
+		int toMax = Math.max(0, Planner.shardsBetween(d, s.rarity(), lv, 10) - have);
 		Reply.Builder b = new Reply.Builder("HOW_GET");
-		Plan plan = Tools.fusionPath(w, s, n);
-		if (!plan.reachable()) {
-			b.text(t("how.unreachable", s.name()));
-			b.muted(t("how.missing", String.join(", ", plan.unreachable.get(0).reasons)));
-		} else if (plan.root.method == Plan.Method.DIRECT || plan.root.method == Plan.Method.STOCK) {
-			b.text(plan.root.method == Plan.Method.STOCK ? t("how.have", n, s.name()) : t("how.direct", s.name()));
-			sources(b, s);
-		} else {
-			b.text(t("how.fusion", n, s.name(), plan.totalCollect, plan.totalFusions, hours(plan.hours)));
-			List<List<String>> steps = new ArrayList<>();
-			for (Plan.Step st : plan.steps) {
-				steps.add(List.of(st.toString()));
-				if (steps.size() >= 5) break;
-			}
-			b.table(List.of(t("col.fusions")), steps);
-			List<List<String>> col = new ArrayList<>();
-			for (Plan.Collect c : plan.collect) col.add(List.of(c.amount() + " × " + c.shard().name(), c.region()));
-			b.table(List.of(t("col.collect"), t("col.where")), col);
+		// 1. where you stand
+		if (!s.syphonable()) b.text(t("how.plain", s.name(), have));
+		else if (lv >= 10) b.text(t("how.maxed", s.name()));
+		else if (have == 0 && lv == 0) b.text(t("how.new", s.name(), toMax));
+		else if (toNext == 0) {
+			b.text(t("how.ready", s.name(), have, lv + 1));
+			if (toMax > 0) b.muted(t("stock.more", toMax));
+		} else b.text(t("how.status", s.name(), have, lv, lv + 1, toNext, toMax));
+		// 2. the fusions that make it: what your stock allows now, then the cheapest
+		List<Recipe> recipes = recipes(w, s, 4);
+		if (!recipes.isEmpty() && recipes.get(0).now() > 0) {
+			Recipe r = recipes.get(0);
+			String uses = r.a() == r.b() ? r.now() * (r.a().fuseAmount() + r.b().fuseAmount()) + " " + r.a().name()
+					: r.now() * r.a().fuseAmount() + " " + r.a().name() + " + " + r.now() * r.b().fuseAmount() + " " + r.b().name();
+			b.muted(t("how.now", r.now() * r.gives() + " × " + s.name(), uses));
 		}
+		// 3. catching it
+		boolean direct = s.sources().stream().anyMatch(x -> x.kind() != Source.Kind.FUSION);
+		if (direct) {
+			b.text(t("how.catch"));
+			sources(b, s, 4);
+		}
+		if (recipes.isEmpty()) {
+			if (!direct) b.muted(t("where.fusionOnly", s.name()));
+			else b.muted(t("how.noRecipe", s.name()));
+		} else {
+			b.text(t("how.recipes", s.name()));
+			List<List<String>> rows = new ArrayList<>();
+			for (Recipe r : recipes) {
+				String in = r.a() == r.b() ? 2 * r.a().fuseAmount() + " " + r.a().name()
+						: r.a().fuseAmount() + " " + r.a().name() + " + " + r.b().fuseAmount() + " " + r.b().name();
+				rows.add(List.of(in, r.gives() + " ×", r.now() > 0 ? r.now() + "×" : "–"));
+			}
+			b.table(List.of(t("col.recipe"), t("col.gives"), t("col.now")), rows);
+		}
+		// 4. the cheapest way to what the next level needs (or the number asked for)
+		if (p.number() != null) path(b, w, s, Math.max(1, p.number()));
+		else if (!s.syphonable()) path(b, w, s, 1);
+		else if (lv < 10 && toNext > 0) path(b, w, s, toNext); // maxed, or enough for the next level: no path
+		b.muted(t("how.ironman"));
 		b.chips(List.of(s.id()));
-		b.actions(new Action(t("btn.path"), Kind.OPEN_PATH, s.id()), new Action(t("btn.addGoal"), Kind.ASK, t("ask.to10", Nlu.normalize(s.name()))));
+		if (s.syphonable() && lv < 10) b.actions(new Action(t("btn.path"), Kind.OPEN_PATH, s.id()), new Action(t("btn.addGoal"), Kind.ASK, t("ask.to10", Nlu.normalize(s.name()))));
+		else b.actions(new Action(t("btn.path"), Kind.OPEN_PATH, s.id()));
 		return b.build();
 	}
 
+	/** A fusion that makes the shard: the two inputs, how many one fusion gives, how many fusions your stock allows now. */
+	record Recipe(Shard a, Shard b, int gives, int now) {
+	}
+
+	/**
+	 * The fusions that make {@code s}, at most {@code max}: first those your stock allows now (the most made first), then the cheapest
+	 * your playstyle reaches (the calculator's order). The same pair of inputs once.
+	 */
+	static List<Recipe> recipes(World w, Shard s, int max) {
+		ShardData d = w.data();
+		List<Recipe> now = new ArrayList<>();
+		java.util.Set<Long> seen = new java.util.HashSet<>();
+		for (dev.skyattribute.data.Recipes.Recipe r : d.recipes().producing(s.index())) {
+			if (r.a() == s.index() || r.b() == s.index()) continue;
+			Shard a = d.get(Math.min(r.a(), r.b())), c = d.get(Math.max(r.a(), r.b()));
+			int k = fusionsNow(w.stock(), a, c);
+			if (k > 0 && seen.add(((long) a.index() << 32) | ((long) c.index() << 12) | r.amount())) now.add(new Recipe(a, c, r.amount(), k));
+		}
+		now.sort(java.util.Comparator.comparingInt((Recipe r) -> -r.now() * r.gives()).thenComparingInt(r -> r.a().index()).thenComparingInt(r -> r.b().index()));
+		List<Recipe> out = new ArrayList<>(now.subList(0, Math.min(max, now.size())));
+		for (FusionCalculator.Option o : new FusionCalculator(w.table()).options(s, max + out.size() + 1)) {
+			if (out.size() >= max) break;
+			if (o.direct() || !seen.add(((long) o.a() << 32) | ((long) o.b() << 12) | o.amount())) continue;
+			out.add(new Recipe(d.get(o.a()), d.get(o.b()), o.amount(), 0));
+		}
+		return out;
+	}
+
+	/** How many times the stock fuses {@code a} and {@code b} now (each fusion takes each one's fuse amount; the same shard twice). */
+	static int fusionsNow(dev.skyattribute.fusion.Stock st, Shard a, Shard b) {
+		int fa = Math.max(1, a.fuseAmount()), fb = Math.max(1, b.fuseAmount());
+		if (a == b) return Math.max(0, st.count(a.id())) / (fa + fb);
+		return Math.min(Math.max(0, st.count(a.id())) / fa, Math.max(0, st.count(b.id())) / fb);
+	}
+
+	/** The cheapest way to {@code n} of the shard: in one line, then the fusions and what to catch where and how (at most four each). */
+	private static void path(Reply.Builder b, World w, Shard s, int n) {
+		Plan plan = Tools.fusionPath(w, s, n);
+		if (!plan.reachable()) {
+			b.muted(t("how.unreachable", s.name()));
+			b.muted(t("how.missing", String.join(", ", plan.unreachable.get(0).reasons)));
+			return;
+		}
+		if (plan.root.method == Plan.Method.STOCK) {
+			b.muted(t("how.pathStock", n, s.name()));
+			return;
+		}
+		if (plan.root.method == Plan.Method.DIRECT) {
+			b.muted(t("how.pathDirect", n, s.name()));
+			return;
+		}
+		b.text(t("how.pathFusion", n, s.name(), plan.totalCollect, plan.totalFusions));
+		List<List<String>> steps = new ArrayList<>();
+		for (Plan.Step st : plan.steps) {
+			steps.add(List.of(st.toString()));
+			if (steps.size() >= 4) break;
+		}
+		b.table(List.of(t("col.fusions")), steps);
+		List<List<String>> col = new ArrayList<>();
+		for (Plan.Collect c : plan.collect) {
+			col.add(List.of(c.amount() + " × " + c.shard().name(), c.region(), c.kind() + (c.place() != null ? " · " + c.place() : "")));
+			if (col.size() >= 4) break;
+		}
+		b.table(List.of(t("col.collect"), t("col.where"), t("col.how")), col);
+	}
+
 	private static void sources(Reply.Builder b, Shard s) {
+		sources(b, s, Integer.MAX_VALUE);
+	}
+
+	/** Where and how to catch it, at most {@code max} rows (5.12.2026: four in "how do I get", the fusions come after them). */
+	private static void sources(Reply.Builder b, Shard s, int max) {
 		List<List<String>> rows = new ArrayList<>();
 		for (Source src : s.sources()) {
 			if (src.kind() == Source.Kind.FUSION) continue;
+			if (rows.size() >= max) break;
 			String where = (src.island() == null ? "?" : src.island() + (src.islandVerified() ? "" : "?"))
 					+ (src.location() != null ? ", " + src.location() : "");
 			String how = src.kind().label + (src.tool() != null ? " (" + src.tool() + ")" : "") + (src.mob() != null && !src.mob().equals(s.name()) ? " " + src.mob() : "")
