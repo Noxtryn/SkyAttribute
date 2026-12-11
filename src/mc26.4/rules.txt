@@ -1,0 +1,14 @@
+# What is called differently everywhere from Minecraft 26.4 on (build.gradle, "editionSources"): a regular expression over the whole file, " => ", the new text
+# ($1 ... the groups, \n and \t as written; nothing after the arrow: that text goes). The same as in SkyGlass (its src/mc26.4/rules.txt), as far as it is needed here.
+
+(public void (?:extractRenderState|extractBackground)\(GuiGraphicsExtractor (\w+)), int (\w+), int (\w+), float (\w+)\) \{ => $1) {\n\t\tint $3 = $2.mouseX(), $4 = $2.mouseY();\n\t\tfloat $5 = $2.partialTicks();
+super\.(extractRenderState|extractBackground)\((\w+), \w+, \w+, \w+\) => super.$1($2)
+^import net\.minecraft\.client\.renderer\.RenderPipelines;\n =>
+(?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_TEXTURED\b => net.minecraft.client.gui.GuiPipeline.TEXTURED
+(?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI\b => net.minecraft.client.gui.GuiPipeline.DEFAULT
+public RenderPipeline pipeline\(\) => public net.minecraft.client.gui.GuiPipeline pipeline()
+^import com\.mojang\.renderpearl\.api\.pipeline\.RenderPipeline; => import com.mojang.blaze3d.pipeline.RenderPipeline;
+\.visit\(\(((?:Style )?\w+, (?:String )?\w+)\) -> => .visitUnbounded(($1) ->
+\s*\|\|\s*\w+\.getType\(\) == Fluids\.FLOWING_(?:LAVA|WATER) =>
+(HudElementRegistry\.addLast\([^\n]*), \(g, delta\) -> => $1, g ->
+(box\.extractWidgetRenderState\(x\.c\.graphics\(\)), \(int\) x\.mx\(\), \(int\) x\.my\(\), 0\) => $1)

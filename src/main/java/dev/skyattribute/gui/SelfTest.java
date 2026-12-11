@@ -915,7 +915,8 @@ public final class SelfTest {
 		int out = 1;
 		for (var o : dev.skyattribute.fusion.FusionCalculator.combine(d, a, b)) if (o.result().equals(r)) out = o.amount();
 		final int per = out;
-		var space = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE, 0, 0);
+		var space = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE, 0, 0); // #mc<26.4
+		//#mc26.4 var space = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE, 0, 0, false);
 		int[] clicks = new int[1];
 		int[] stockA = new int[1], stockR = new int[1];
 		boolean[] held = new boolean[1], shiftOk = new boolean[1];
@@ -1963,9 +1964,12 @@ public final class SelfTest {
 		l.add("== Commands");
 		var conn = mc.getConnection();
 		if (conn != null) {
+			// #mc<26.4
 			var root = conn.getCommands().getRoot();
 			l.add("server tree has /" + SkyAttributeCommands.ALIAS + ": " + (root.getChild(SkyAttributeCommands.ALIAS) != null)
 					+ ", /skyattribute: " + (root.getChild("skyattribute") != null) + " (note: Fabric may add client commands to this tree)");
+			// #end
+			//#mc26.4 l.add("not asked, this Minecraft keeps the server's commands to itself");
 		} else {
 			l.add("no connection");
 		}

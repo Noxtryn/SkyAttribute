@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- **Also builds for Minecraft 26.4** (`gradlew build -Pmc=26.4`), from the same code as 26.2 and 26.3: what is called differently there is in `src/mc26.4/rules.txt`, the few other
+  places carry a mark (`#mc26.4`, `#mc<26.4`; the marks are explained in `build.gradle`). Everything is as before, the fusion helper's key still clicks exactly the slot it shows. Tested without the game.
+
 ## 1.0.0-rc.14 (2026-11-30) - knows much more
 
 - **SkyGlass AI can ask SkyAttribute** (inside SkyGlass): when you ask SkyGlass AI about shards, hunting or fusion, Claude asks

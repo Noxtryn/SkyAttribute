@@ -307,7 +307,8 @@ public final class HudState {
 		titleAt = System.currentTimeMillis();
 		if (Settings.get().hudSound) {
 			try {
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.3f, 0.35f));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.3f, 0.35f)); // #mc<26.4
+				//#mc26.4 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.3f, 0.35f));
 			} catch (RuntimeException ignored) {
 				// Ton ist nur Zugabe
 			}

@@ -102,7 +102,8 @@ public final class FusionHelper {
 		menuSig = Long.MIN_VALUE;
 		keyDown = false;
 		dirty = true;
-		ScreenEvents.afterExtract(cs).register((s, g, mx, my, delta) -> Guard.run(GUARD, () -> FusionOverlay.render(cs, g, mx, my)));
+		ScreenEvents.afterExtract(cs).register((s, g, mx, my, delta) -> Guard.run(GUARD, () -> FusionOverlay.render(cs, g, mx, my))); // #mc<26.4
+		//#mc26.4 ScreenEvents.afterExtract(cs).register((s, g) -> Guard.run(GUARD, () -> FusionOverlay.render(cs, g, g.mouseX(), g.mouseY())));
 		ScreenMouseEvents.allowMouseClick(cs).register((s, e) -> allow(() -> click(cs, e)));
 		ScreenKeyboardEvents.allowKeyPress(cs).register((s, e) -> allow(() -> keyPress(cs, e)));
 		ScreenKeyboardEvents.allowKeyRelease(cs).register((s, e) -> {
@@ -331,10 +332,21 @@ public final class FusionHelper {
 		Slot slot = target < 0 ? null : slotByIndex(cs, target);
 		if (slot == null) return false;
 		if (!ClickGate.key(queue, target == view.confirmSlot())) return false;
-		((ContainerScreenAccessor) cs).skyattribute$slotClicked(slot, slot.index, 0, ContainerInput.PICKUP);
+		((ContainerScreenAccessor) cs).skyattribute$slotClicked(slot, slot.index, 0, ContainerInput.PICKUP); // #mc<26.4
+		//#mc26.4 ((ContainerScreenAccessor) cs).skyattribute$slotClicked(widget(cs, slot), slot.index, 0, ContainerInput.PICKUP);
 		keyClicks++;
 		return false;
 	}
+
+	/* #mc26.4
+	// Ab 26.4 ist jeder Slot ein eigenes Bedienelement des Menüs; der Klick geht an dieses.
+	private static net.minecraft.client.gui.components.inventory.SlotWidget widget(AbstractContainerScreen<?> cs, Slot slot) {
+		for (var group : ((ContainerScreenAccessor) cs).skyattribute$slotGroups()) {
+			for (var w : group.children()) if (w.slot() == slot) return w;
+		}
+		return null; // dann zählt die Nummer
+	}
+	#end */
 
 	static void notice(int slot, String text) {
 		noticeSlot = slot;

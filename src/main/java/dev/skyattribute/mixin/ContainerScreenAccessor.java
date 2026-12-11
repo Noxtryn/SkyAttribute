@@ -26,5 +26,11 @@ public interface ContainerScreenAccessor {
 	int skyattribute$imageHeight();
 
 	@Invoker("slotClicked")
-	void skyattribute$slotClicked(Slot slot, int slotId, int button, ContainerInput input);
+	void skyattribute$slotClicked(Slot slot, int slotId, int button, ContainerInput input); // #mc<26.4
+	/* #mc26.4
+	void skyattribute$slotClicked(net.minecraft.client.gui.components.inventory.SlotWidget slot, int slotId, int button, ContainerInput input);
+
+	@Accessor("slotGroups")
+	java.util.List<net.minecraft.client.gui.components.inventory.SlotGroup> skyattribute$slotGroups();
+	#end */
 }

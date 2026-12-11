@@ -40,66 +40,109 @@ tasks.matching { it.name == "runAutotest" || it.name == "runSoak" }.configureEac
 }
 
 // The Minecraft version this jar is for: -Pmc=26.3 (default 26.2). The sources in src/main are the 26.2 ones; for another version the
-// build makes its own from them (the same marks as in SkyGlass, see its docs/WORKFLOW.md "Zwei Minecraft-Versionen"):
-//   line ending with "// #mc26.2"   only in that version        "//#mc26.3 <code>"            that code, only in that version
-//   "// #mc26.2" ... "// #end"      a block only in that one    "/* #mc26.3" ... "#end */"    a block only in that one
+// build makes its own from them (the same marks as in SkyGlass, see its docs/WORKFLOW.md "Mehrere Minecraft-Versionen"). #mc26.2 means only there,
+// #mc26.3 from 26.3 on (8.12.2026: so 26.4 has it, too), #mc26.3= only in 26.3, #mc<26.4 in everything older than 26.4:
+//   line ending with "// #mc26.2"   that line                   "//#mc26.3 <code>"            that code
+//   "// #mc26.2" ... "// #end"      a block                     "/* #mc26.3" ... "#end */"    a block, a comment in the sources as they stand
+//   src/mc26.4/java                 whole files in place of those of the same name
+//   src/mc26.4/rules.txt            what is called differently everywhere from that version on (a regular expression, " => ", the new text)
 def targets = [
 		"26.2": [api: "0.161.0+26.2", range: "~26.2"],
-		"26.3": [api: "0.168.0+26.3", range: "~26.3"]]
+		"26.3": [api: "0.168.0+26.3", range: "~26.3"],
+		"26.4": [api: "0.169.2+26.4", range: "~26.4"]]
 def mc = (project.findProperty("mc") ?: "26.2").toString().trim()
 if (!targets.containsKey(mc)) throw new GradleException("-Pmc=${mc}: one of ${targets.keySet()}")
 def mcTarget = targets[mc]
+def mcOrder = targets.keySet() as List
+// the versions whose own files count for this one, the oldest first
+def mcSteps = mcOrder.subList(1, mcOrder.indexOf(mc) + 1)
 def mcTag = mc == "26.2" ? "" : "+mc${mc}"
 if (mc != "26.2") {
-	def editionSources = tasks.register("editionSources") {
-		def out = layout.buildDirectory.dir("edition/java")
-		def common = file("src/main/java")
-		def version = mc
-		inputs.dir(common)
-		inputs.property "mc", version
-		outputs.dir(out)
-		doLast {
-			def dest = out.get().asFile
-			dest.deleteDir()
-			common.eachFileRecurse(groovy.io.FileType.FILES) { f ->
-				def to = new File(dest, common.toPath().relativize(f.toPath()).toString())
-				to.parentFile.mkdirs()
-				def kept = []
-				def stack = []
-				def comment = false
-				f.readLines("UTF-8").each { line ->
-					def t = line.trim()
-					def keeping = stack.every { it }
-					def block = (t =~ /^\/\/ #mc([0-9.]+)$/)
-					def open = (t =~ /^\/\* #mc([0-9.]+)$/)
-					def one = (line =~ /^(\s*)\/\/#mc([0-9.]+) (.*)$/)
-					def tail = (line =~ /^(.*?)\s*\/\/ #mc([0-9.]+)$/)
-					if (block.matches()) stack << (block.group(1) == version)
-					else if (t == "// #end") {
-						if (stack.isEmpty()) throw new GradleException("${f}: // #end without a start")
-						stack.removeLast()
-					} else if (open.matches()) {
-						if (comment) throw new GradleException("${f}: /* #mc inside /* #mc")
-						comment = true
-						stack << (open.group(1) == version)
-					} else if (t == "#end */") {
-						if (!comment) throw new GradleException("${f}: #end */ without /* #mc")
-						comment = false
-						stack.removeLast()
-					} else if (!keeping) {
-						// left out
-					} else if (one.matches()) {
-						if (one.group(2) == version) kept << one.group(1) + one.group(3)
-					} else if (tail.matches()) {
-						if (tail.group(2) == version) kept << tail.group(1)
-					} else kept << line
+	def edition = { String name, String outDir, File common, List<File> overlays ->
+		tasks.register(name) {
+			def out = layout.buildDirectory.dir(outDir)
+			def version = mc
+			def order = mcOrder
+			// "26.2" and "26.3=": only there; "26.3": from there on; "<26.4": until before it
+			def holds = { String mark ->
+				def only = mark.endsWith("=")
+				def before = mark.startsWith("<")
+				def v = only ? mark.substring(0, mark.length() - 1) : before ? mark.substring(1) : mark
+				if (!order.contains(v)) throw new GradleException("#mc${mark}: there is no such version")
+				if (before) return order.indexOf(version) < order.indexOf(v)
+				return only || v == order[0] ? v == version : order.indexOf(version) >= order.indexOf(v)
+			}
+			def ruleFiles = mcSteps.collect { file("src/mc${it}/rules.txt") }.findAll { it.isFile() }
+			ruleFiles.each { inputs.file(it) }
+			inputs.dir(common)
+			overlays.each { inputs.dir(it) }
+			inputs.property "mc", version
+			outputs.dir(out)
+			doLast {
+				def target = out.get().asFile
+				target.deleteDir()
+				// each rule: a regular expression over the whole file, what stands there instead, and (after " @ ") what has to be in the file for it
+				def rules = []
+				ruleFiles.each { rf ->
+					rf.readLines("UTF-8").findAll { it.trim() && !it.startsWith("#") }.each { line ->
+						def cut = (line.endsWith(" =>") ? line + " " : line).split(" => ", 2) // nothing after it: that text goes
+						if (cut.length != 2) throw new GradleException("${rf}: no ' => ' in: ${line}")
+						rules << [from: java.util.regex.Pattern.compile(cut[0], java.util.regex.Pattern.MULTILINE), to: cut[1].replace("\\n", "\n").replace("\\t", "\t")]
+					}
 				}
-				if (!stack.isEmpty()) throw new GradleException("${f}: a block is not closed")
-				to.setText(kept.join("\n") + "\n", "UTF-8")
+				def convert = { File f, File to ->
+					def kept = []
+					// what the open blocks say: true = their lines are kept
+					def stack = []
+					def comment = false
+					f.readLines("UTF-8").each { line ->
+						def t = line.trim()
+						def keeping = stack.every { it }
+						def block = (t =~ /^\/\/ #mc(<?[0-9.]+=?)$/)
+						def open = (t =~ /^\/\* #mc([0-9.]+=?)$/)
+						def one = (line =~ /^(\s*)\/\/#mc([0-9.]+=?) (.*)$/)
+						def tail = (line =~ /^(.*?)\s*\/\/ #mc(<?[0-9.]+=?)$/)
+						if (block.matches()) stack << holds(block.group(1))
+						else if (t == "// #end") {
+							if (stack.isEmpty()) throw new GradleException("${f}: // #end without a start")
+							stack.removeLast()
+						} else if (open.matches()) {
+							if (comment) throw new GradleException("${f}: /* #mc inside /* #mc")
+							comment = true
+							stack << holds(open.group(1))
+						} else if (t == "#end */") {
+							if (!comment) throw new GradleException("${f}: #end */ without /* #mc")
+							comment = false
+							stack.removeLast()
+						} else if (!keeping) {
+							// left out
+						} else if (one.matches()) {
+							if (holds(one.group(2))) kept << one.group(1) + one.group(3)
+						} else if (tail.matches()) {
+							if (holds(tail.group(2))) kept << tail.group(1)
+						} else kept << line
+					}
+					if (!stack.isEmpty()) throw new GradleException("${f}: a block is not closed")
+					def text = kept.join("\n") + "\n"
+					rules.each { r -> text = r.from.matcher(text).replaceAll(r.to) }
+					to.setText(text, "UTF-8")
+				}
+				common.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+					def to = new File(target, common.toPath().relativize(f.toPath()).toString())
+					to.parentFile.mkdirs()
+					convert(f, to)
+				}
+				overlays.each { own ->
+					own.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+						def to = new File(target, own.toPath().relativize(f.toPath()).toString())
+						to.parentFile.mkdirs()
+						convert(f, to)
+					}
+				}
 			}
 		}
 	}
-	sourceSets.main.java.setSrcDirs([editionSources])
+	sourceSets.main.java.setSrcDirs([edition("editionSources", "edition/java", file("src/main/java"), mcSteps.collect { file("src/mc${it}/java") }.findAll { it.isDirectory() })])
 }
 tasks.withType(Jar).configureEach { archiveVersion = project.version + mcTag }
 

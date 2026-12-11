@@ -28,8 +28,11 @@ public final class WorldDump {
 		}
 		DumpFile out = new DumpFile("scoreboard + tab list", conn.registryAccess());
 		out.line("dimension: " + mc.level.dimension().identifier());
+		// #mc<26.4
 		boolean serverHasAlias = conn.getCommands().getRoot().getChild(SkyAttributeCommands.ALIAS) != null;
 		out.line("server command /" + SkyAttributeCommands.ALIAS + " known by server: " + (serverHasAlias ? "YES (conflict!)" : "no"));
+		// #end
+		//#mc26.4 out.line("server commands: not asked, this Minecraft keeps them to itself");
 		out.blank();
 
 		scoreboard(out, mc.level.getScoreboard());

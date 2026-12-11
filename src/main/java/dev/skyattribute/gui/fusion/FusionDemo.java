@@ -48,7 +48,9 @@ public final class FusionDemo {
 		}
 
 		@Override
-		protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
+		protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) { // #mc<26.4
+		//#mc26.4 protected void slotClicked(net.minecraft.client.gui.components.inventory.SlotWidget widget, int slotId, int button, ContainerInput input) {
+			//#mc26.4 Slot slot = widget == null ? null : widget.slot();
 			// Doppelklick (PICKUP_ALL) zählt nicht als zweiter Klick
 			if (slot != null && !(slot.container instanceof Inventory) && input != ContainerInput.PICKUP_ALL) click(slot.index);
 		}
